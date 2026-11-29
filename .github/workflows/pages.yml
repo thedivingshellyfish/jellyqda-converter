@@ -1,5 +1,5 @@
-# Baut den Converter aus src/ und veröffentlicht ihn auf GitHub Pages.
-# Einmalig: Settings -> Pages -> Source: "GitHub Actions"
+# Builds the converter from src/ and publishes it on GitHub Pages.
+# One-time setup: Settings -> Pages -> Source: "GitHub Actions"
 name: pages
 
 on:

@@ -1,4 +1,4 @@
-# Projekt- und Interviewdaten nie committen
+# Never commit project or interview data
 *.jellyqda
 *.jellyqda-journal
 *.zip

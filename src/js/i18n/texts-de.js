@@ -1,0 +1,49 @@
+/**
+ * i18n/texts-de.js – all user-visible German texts of the converter.
+ *
+ * Keys are looked up in two ways:
+ *   - from HTML: elements with data-t="key" get the value as innerHTML
+ *     (see ui/apply-texts.js). Arrays become <li> lists.
+ *   - from JS: via the TX object (see i18n/tx.js), e.g. TX.w.notzip.
+ * Values are functions when a text needs numbers or names inserted.
+ * TX.w.* are the warnings/errors listed under "What was not carried over".
+ *
+ * Keep the set of keys identical to texts-en.js.
+ */
+const TEXTS_DE = {
+  title: "jellyqda Converter", tagline: "MAXQDA & Co. → jellyqda, direkt im Browser",
+  other: { href: "../", label: "EN", title: "English version" }, home: "https://thedivingshellyfish.github.io/jellyqda/de/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/de/",
+  privT: "Deine Daten bleiben auf deinem Rechner.",
+  privD: "Die Umwandlung passiert vollständig in diesem Browser-Tab. Es wird nichts hochgeladen, es gibt keine Cookies und kein Tracking. Du kannst die Seite auch speichern und offline benutzen.",
+  s1: "In MAXQDA exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>). In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
+  s1x: "Funktioniert genauso mit Exporten aus ATLAS.ti, NVivo, QDA Miner und anderen Programmen, die REFI-QDA unterstützen.",
+  s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
+  working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
+  k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
+  origin: "Herkunft", tree: "Codebaum", docs: "Dokumente", docCod: (n) => n + (n === 1 ? " Coding" : " Codings"), docChars: (n) => n.toLocaleString("de-DE") + " Zeichen",
+  sample: "Stichprobe: Stimmen die Markierungen?", sampleD: "Zufällig ausgewählte Codings mit dem markierten Text. Wenn die Ausschnitte zum Code passen, sind die Positionen richtig übernommen.",
+  again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem MAXQDA-Ausschnitt überein.",
+  checkNone: "MAXQDA hat keine Textausschnitte mitgeliefert – bitte die Stichprobe von Hand prüfen.",
+  checkShift: (h) => "Hinweis: Die Positionen waren " + h + " gezählt und wurden automatisch angepasst.",
+  warnT: "Was nicht übernommen wurde", noWarn: "Alles übernommen – keine Hinweise.",
+  fname: "Dateiname", save: "Als .jellyqda speichern", saved: "Gespeichert ✓",
+  nextT: "So geht’s weiter in R",
+  nextD: "Lege die Datei in deinen Projektordner und öffne sie wie jedes jellyqda-Projekt. Beim ersten Öffnen ergänzt jellyqda automatisch Indizes und Tabellen.",
+  nextTips: ["Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
+  resetBtn: "Andere Datei umwandeln",
+  w: {
+    notzip: "Das ist keine gültige .qdpx-Datei (kein ZIP-Archiv).", zip64: "Sehr große ZIP-Archive (ZIP64) werden noch nicht unterstützt.", noqde: "Im Archiv fehlt die Projektbeschreibung project.qde.",
+    xml: "Die XML-Datei ist fehlerhaft und kann nicht gelesen werden.", method: "Unbekannte Komprimierung im ZIP-Archiv.", nodecomp: "Dein Browser kann keine ZIP-Dateien entpacken. Bitte einen aktuellen Chrome, Edge, Firefox oder Safari verwenden.",
+    wrongtype: "Bitte eine .qdpx- oder .qdc-Datei wählen.",
+    pic: (n) => "Bild „" + n + "“ übersprungen (jellyqda kann nur Text).", media: (n) => "Audio/Video „" + n + "“ übersprungen – nur ein vorhandenes Transkript wird übernommen.",
+    notext: (n) => "„" + n + "“ hat keinen Text im Export und wurde übersprungen.", pdfsel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im PDF-Layout (Koordinaten) – nicht übertragbar.",
+    outside: (n, k) => "„" + n + "“: " + k + " Markierung(en) außerhalb des Textes übersprungen.", nocode: (k) => k + " Coding(s) verweisen auf unbekannte Codes und wurden übersprungen.",
+    dup: (a, b) => "Doppelter Code-Name „" + a + "“ umbenannt in „" + b + "“.", memo: "Ein Hauptcode hieß „Memo“ und wurde in „Memo (MAXQDA)“ umbenannt (jellyqda reserviert diesen Namen).",
+    slash: (a) => "„/“ im Code-Namen „" + a + "“ ersetzt (jellyqda trennt Pfade mit „ / “).", bom: "Byte-Order-Mark am Textanfang entfernt.",
+    links: (k) => k + " Verknüpfung(en) zwischen Elementen (Links) gibt es in jellyqda nicht.", graphs: (k) => k + " Map(s)/Grafik(en) übersprungen.",
+    notesel: (k) => k + " Markierung(en) innerhalb von Memos übersprungen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
+    enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
+  },
+  vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
+  noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Hell/Dunkel umschalten"
+};

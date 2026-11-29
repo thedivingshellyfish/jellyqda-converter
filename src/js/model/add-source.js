@@ -1,0 +1,41 @@
+/**
+ * model/add-source.js – convert one document with all its selections.
+ *
+ * Creates the `sources` row (text normalised by text/convert-text.js,
+ * metadata as JSON in meta_json, like jellyqda's own importer), then the
+ * codings/memos of its selections and its document memos.
+ * Duplicate document names get " (2)", " (3)", …
+ *
+ * Extra fields on the row that are not columns (chars, codings) are only
+ * used for the preview in the UI.
+ *
+ * @param {object} B  model builder state
+ * @param {object} s  source from refi/read-text-source.js
+ */
+async function addSource(B, s) {
+  const cv = convertText(s.text, s.sels);
+  B.check.checked += cv.shift.checked;
+  B.check.ok += cv.shift.ok;
+  const shifted = describeShift(cv.shift);
+  if (shifted) B.check.shifted = shifted;
+
+  let name = s.name, k = 2;
+  while (B.usedNames.has(name)) name = s.name + " (" + k++ + ")";
+  B.usedNames.add(name);
+
+  const id = B.srcRows.length + 1;
+  Object.keys(s.vars).forEach((v) => B.nVars.add(v));
+  const meta = {
+    file: name, original: null, sha256: await sha256(cv.text), encoding: "UTF-8", pages: null,
+    format: s.format, imported_at: B.t, converted_from: B.origin, qdpx_file: B.fileName, variables: s.vars
+  };
+  if (!Object.keys(s.vars).length) delete meta.variables;
+  B.srcRows.push({ id, name, format: s.format, frozen_text: cv.text, meta_json: JSON.stringify(meta), chars: cv.len, codings: 0 });
+
+  let outside = 0;
+  s.sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  if (outside) B.notes.push(TX.w.outside(name, outside));
+
+  if (s.desc) addMemoRow(B, { text_: s.desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
+  s.notes.forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
+}
