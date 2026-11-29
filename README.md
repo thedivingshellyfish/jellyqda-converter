@@ -25,6 +25,8 @@ src/
 build.py               builds index.html (EN) and de/index.html (DE)
 index.html             generated – do not edit by hand
 de/index.html          generated – do not edit by hand
+jellyqda-logo.svg      logo of the Converter (violet → pink), tab icon; also inline in src/converter-body.html
+apple-touch-icon.png, icon-192.png, icon-512.png, manifest.webmanifest   app icon for the home screen
 ```
 
 ### JavaScript (`src/js/`)

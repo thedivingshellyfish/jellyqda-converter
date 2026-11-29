@@ -176,7 +176,7 @@ PAGES = [
 ]
 for out, lang, title, desc, icon in PAGES:
     html = css_head + body + js + "\n</script>\n</body>\n</html>\n"
-    for key, val in (("@LANG@", lang), ("@TITLE@", title), ("@DESC@", desc), ("@ICON@", icon)):
+    for key, val in (("@LANG@", lang), ("@TITLE@", title), ("@DESC@", desc), ("@ICON@", icon), ("@ROOT@", icon[: -len("jellyqda-logo.svg")])):
         html = html.replace(key, val)
     target = ROOT / out
     target.parent.mkdir(parents=True, exist_ok=True)
