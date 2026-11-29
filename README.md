@@ -90,6 +90,14 @@ it back with the built page and compares everything with the original – see
 `.github/workflows/pages.yml` builds and publishes the site to GitHub Pages on every push to `main`.
 One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
+## AI assistance
+
+The jellyqda Converter is developed with AI assistance – with **Claude** (Anthropic) and **Mistral Vibe**.
+Ideas, requirements and decisions come from the maintainer; changes are read and tested before
+they are merged. Commits with AI contributions carry `Co-Authored-By` or the tool as author;
+the first version (initial import) and work with Mistral Vibe are not marked one by one – from
+now on every AI contribution is named. Why and how: [How jellyqda came about](https://github.com/thedivingshellyfish/jellyqda#how-jellyqda-came-about).
+
 ## License
 
 MIT – see [LICENSE](LICENSE).
