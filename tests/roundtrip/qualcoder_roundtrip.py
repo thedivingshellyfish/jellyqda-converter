@@ -124,9 +124,11 @@ for name, maxqda in (("qualcoder", False), ("qualcoder_maxqda_endings", True)):
 now = "2026-01-02 03:04:05"
 srcs = cur.execute("select id, name, fulltext from source where fulltext is not null order by id").fetchall()
 (f1, n1, t1), (f2, n2, t2) = srcs[0], srcs[1]
-# annotations go to a document that has none yet, so "first annotation of
-# the document" is ours (QualCoder links only that one, see compare.R)
-f3, n3, t3 = next(r for r in srcs if not cur.execute("select 1 from annotation where fid = ?", (r[0],)).fetchone())
+# the two annotations go to a document without other annotations, so the
+# "first annotation of the document" is ours (QualCoder links only that
+# one, see compare.R): take the one with the fewest and clear it
+f3, n3, t3 = min(srcs, key=lambda r: cur.execute("select count(*) from annotation where fid = ?", (r[0],)).fetchone()[0])
+cur.execute("delete from annotation where fid = ?", (f3,))
 code_id, code_name = cur.execute("select cid, name from code_name order by cid limit 1").fetchone()
 expect = {
     "file_memo": {"doc": n1, "text": "QC file memo: written in QualCoder"},

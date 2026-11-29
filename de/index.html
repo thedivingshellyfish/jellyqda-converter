@@ -524,6 +524,7 @@ const TEXTS_DE = {
   s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
   working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
   k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
+  cases: "Fälle", caseMembers: (d, p) => d + " Dokument" + (d === 1 ? "" : "e") + " · " + p + " Textstelle" + (p === 1 ? "" : "n"),
   origin: "Herkunft", tree: "Codebaum", docs: "Dokumente", docCod: (n) => n + (n === 1 ? " Coding" : " Codings"), docChars: (n) => n.toLocaleString("de-DE") + " Zeichen",
   sample: "Stichprobe: Stimmen die Markierungen?", sampleD: "Zufällig ausgewählte Codings mit dem markierten Text. Wenn die Ausschnitte zum Code passen, sind die Positionen richtig übernommen.",
   again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem mitgelieferten Ausschnitt überein.",
@@ -546,9 +547,9 @@ const TEXTS_DE = {
     dup: (a, b) => "Doppelter Code-Name „" + a + "“ umbenannt in „" + b + "“.", memo: "Ein Hauptcode hieß „Memo“ und wurde in „Memo (MAXQDA)“ umbenannt (jellyqda reserviert diesen Namen).",
     slash: (a) => "„/“ im Code-Namen „" + a + "“ ersetzt (jellyqda trennt Pfade mit „ / “).", bom: "Byte-Order-Mark am Textanfang entfernt.",
     links: (k) => k + " Verknüpfung(en) zwischen Elementen (Links) gibt es in jellyqda nicht.", graphs: (k) => k + " Map(s)/Grafik(en) übersprungen.",
-    casesEmpty: (l) => "Fälle ohne zugeordnete Dokumente: " + l.map((x) => "„" + x + "“").join(", ") + " – nicht übernommen (samt Fallvariablen). In jellyqda kannst du sie unter „Dokumente → Fälle …“ neu anlegen und Dokumente zuordnen.",
-    casesQc: "Das liegt an QualCoder: Es exportiert die Zuordnung von Textdokumenten zu Fällen nicht (nur bei Bildern und Audio). Tipp: Leg in QualCoder vorher eine Dokumentvariable mit dem Fallnamen an – daraus macht jellyqda mit qda_cases_from_variable() alle Fälle in einem Schritt.",
-    casesSel: (k) => k + " Textstellen-Zuordnung(en) zu Fällen nicht übernommen – in jellyqda unter „Dokumente → Fälle …“ neu zuordnen.",
+    casesEmpty: (l) => "Fälle ohne zugeordnete Dokumente: " + l.map((x) => "„" + x + "“").join(", ") + " – als Fall übernommen (mit Beschreibung und Fallvariablen), aber noch leer. In jellyqda unter „Dokumente → Fälle …“ Dokumente oder Textstellen zuordnen.",
+    casesQc: "Das liegt an QualCoder: Es exportiert nicht, welche Textdokumente zu einem Fall gehören (nur bei Bildern und Audio). Tipp: Leg in QualCoder vorher eine Dokumentvariable mit dem Fallnamen an – daraus macht jellyqda mit qda_cases_from_variable() die Zuordnung in einem Schritt.",
+    casesLost: (k) => k + " Zuordnung(en) zu Fällen zeigen auf ein Dokument oder eine Textstelle, die es in der Datei nicht gibt – übersprungen.",
     notesel: (k) => k + " Markierung(en) innerhalb von Memos ohne Dokument – die Memos sind als Projekt-Memos übernommen, mit der Position im Text.",
     noteselQc: (k) => k + " Annotation(en) ohne Dokument – das liegt an QualCoder: Es verknüpft beim Export nur die erste Annotation je Dokument. Die übrigen sind als Projekt-Memos übernommen, mit ihrer Position; in jellyqda kannst du sie dort als Textstellen-Memo neu anlegen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
     enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
@@ -556,7 +557,7 @@ const TEXTS_DE = {
   shift: { lf: "ohne Wagenrücklauf (CR) in den Zeilenumbrüchen", from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
   unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
   looseSel: (s) => "[Markierung ohne Dokument: Zeichen " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
-  vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
+  vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
   noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Abtauchen: dunkles Design", themeSurface: "Auftauchen: helles Design"
 };
 
@@ -583,6 +584,7 @@ const TEXTS_EN = {
   s2: "Drop the file here", drop: "Drag a <b>.qdpx</b> or <b>.qdc</b> file here", or: "or", pick: "Choose file",
   working: "Converting …", s3: "Check & save the result",
   k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
+  cases: "Cases", caseMembers: (d, p) => d + " document" + (d === 1 ? "" : "s") + " · " + p + " passage" + (p === 1 ? "" : "s"),
   origin: "Origin", tree: "Code tree", docs: "Documents", docCod: (n) => n + (n === 1 ? " coding" : " codings"), docChars: (n) => n.toLocaleString("en-GB") + " characters",
   sample: "Sample: are the markings right?", sampleD: "Randomly chosen codings with their marked text. If the excerpts fit the code, the positions were carried over correctly.",
   again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored in the file.",
@@ -605,9 +607,9 @@ const TEXTS_EN = {
     dup: (a, b) => "Duplicate code name “" + a + "” renamed to “" + b + "”.", memo: "A top-level code was called “Memo” and was renamed to “Memo (MAXQDA)” (jellyqda reserves this name).",
     slash: (a) => "Replaced “/” in the code name “" + a + "” (jellyqda separates paths with “ / ”).", bom: "Removed a byte order mark at the start of a text.",
     links: (k) => k + " link(s) between items – jellyqda has no links.", graphs: (k) => k + " map(s)/graph(s) skipped.",
-    casesEmpty: (l) => "Cases without assigned documents: " + l.map((x) => "“" + x + "”").join(", ") + " – not carried over (including their case variables). In jellyqda you can create them again under “Documents → Cases …” and assign documents.",
-    casesQc: "This is due to QualCoder: it does not export which text documents belong to a case (only for pictures and audio). Tip: in QualCoder, first add a document variable with the case name – jellyqda turns it into all cases in one step with qda_cases_from_variable().",
-    casesSel: (k) => k + " passage assignment(s) to cases not carried over – assign them again in jellyqda under “Documents → Cases …”.",
+    casesEmpty: (l) => "Cases without assigned documents: " + l.map((x) => "“" + x + "”").join(", ") + " – carried over as cases (with description and case variables), but still empty. In jellyqda, assign documents or passages under “Documents → Cases …”.",
+    casesQc: "This is due to QualCoder: it does not export which text documents belong to a case (only for pictures and audio). Tip: in QualCoder, first add a document variable with the case name – jellyqda turns it into the assignment in one step with qda_cases_from_variable().",
+    casesLost: (k) => k + " case assignment(s) point to a document or passage that is not in the file – skipped.",
     notesel: (k) => k + " marking(s) inside memos without a document – the memos are carried over as project memos, with the position in the text.",
     noteselQc: (k) => k + " annotation(s) without a document – this is due to QualCoder: on export it links only the first annotation of each document. The others are carried over as project memos, with their position; in jellyqda you can create them again as passage memos.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
     enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
@@ -615,7 +617,7 @@ const TEXTS_EN = {
   shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
   unexpected: "Unexpected error: ", defaultName: "project",
   looseSel: (s) => "[Marking without a document: characters " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
-  vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
+  vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
   noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Dive: dark theme", themeSurface: "Surface: light theme"
 };
 
@@ -1046,6 +1048,7 @@ async function readTextSource(ctx, el, name, guid, format, outer) {
   if (transSel) ctx.notes.push(TX.w.transel(name, transSel));
 
   const sels = kids(el, "PlainTextSelection").map((s) => ({
+    guid: attr(s, "guid"),                // target of a case's <SelectionRef>
     s: +attr(s, "startPosition"),
     e: +attr(s, "endPosition"),
     name: attr(s, "name") || "",          // MAXQDA stores the marked text here
@@ -1110,51 +1113,29 @@ async function readSources(root, ctx) {
   }
 }
 
-// ---- src/js/refi/apply-cases.js
+// ---- src/js/refi/read-cases.js
 /**
- * refi/apply-cases.js – turn <Cases> into document variables.
+ * refi/read-cases.js – read <Cases> as they are; model/build-cases.js turns
+ * them into jellyqda cases (tables cases + case_members, jellyqda >= 0.10).
  *
- * jellyqda's cases (since 0.10) are not created yet. Instead, every document
- * of a case gets the case's variable values plus a variable "Case"
- * (TX.vCase) with the case name; in jellyqda, "Cases ..." ->
- * qda_cases_from_variable() turns them back into cases in one step.
- *
- * What can't be carried over this way is reported, never dropped silently:
- *   - cases without any document (<SourceRef>): name and variables would
- *     be lost. QualCoder exports text documents of a case this way (it
- *     writes <SourceRef> only for files with positions 0..0), so for its
- *     files the warning says so (TX.w.casesQc).
- *   - passages of a case (<SelectionRef>): not representable as a
- *     document variable.
+ * A REFI-QDA case has a name, a description, variable values and members:
+ *   <SourceRef targetGUID>     a whole document
+ *   <SelectionRef targetGUID>  a passage: the GUID of a <PlainTextSelection>
+ *                              inside a <TextSource>, whose converted
+ *                              position model/add-source.js remembers
  *
  * @param {Element} root
- * @param {Map<string, object>} srcByGuid  sources read so far (modified)
- * @param {Map<string, string>} varByGuid
- * @param {string[]} notes   warning list
+ * @param {Map<string, string>} varByGuid  variable GUID -> name
+ * @returns {object[]} [{ name, desc, vars, docs: [source GUID], sels: [selection GUID] }]
  */
-function applyCases(root, srcByGuid, varByGuid, notes) {
-  const empty = [];
-  let passages = 0;
-  for (const c of kids(kid(root, "Cases"), "Case")) {
-    const v = readVariableValues(c, varByGuid), cname = attr(c, "name");
-    let docs = 0;
-    for (const r of kids(c, "SourceRef")) {
-      const src = srcByGuid.get(attr(r, "targetGUID"));
-      if (src) {
-        docs++;
-        Object.assign(src.vars, v);
-        if (cname) src.vars[TX.vCase] = cname;
-      }
-    }
-    const sel = kids(c, "SelectionRef").length;
-    passages += sel;
-    if (!docs) empty.push(cname || TX.noname);
-  }
-  if (empty.length) {
-    notes.push(TX.w.casesEmpty(empty));
-    if (/^QualCoder/i.test(attr(root, "origin") || "")) notes.push(TX.w.casesQc);
-  }
-  if (passages) notes.push(TX.w.casesSel(passages));
+function readCases(root, varByGuid) {
+  return kids(kid(root, "Cases"), "Case").map((c) => ({
+    name: attr(c, "name") || "",
+    desc: txt(kid(c, "Description")),
+    vars: readVariableValues(c, varByGuid),
+    docs: kids(c, "SourceRef").map((r) => attr(r, "targetGUID")),
+    sels: kids(c, "SelectionRef").map((r) => attr(r, "targetGUID"))
+  }));
 }
 
 // ---- src/js/refi/apply-sets.js
@@ -1216,7 +1197,7 @@ function noteUnsupported(root, notes) {
  * @param {File} file
  * @returns {Promise<object>} P = {
  *   kind: "project"|"codebook", projName, origin, projDesc, projNotes[],
- *   codes[], codeByGuid, noteByGuid, sources[], notes[] }
+ *   codes[], codeByGuid, noteByGuid, sources[], notes[], cases[] }
  */
 async function readProject(file) {
   const notes = [];
@@ -1229,7 +1210,6 @@ async function readProject(file) {
 
   const ctx = { zip, notes, varByGuid, sources: [], srcByGuid: new Map() };
   await readSources(root, ctx);
-  applyCases(root, ctx.srcByGuid, varByGuid, notes);
   applySets(root, ctx.srcByGuid, notes);
   noteUnsupported(root, notes);
 
@@ -1239,7 +1219,8 @@ async function readProject(file) {
     origin: attr(root, "origin") || "",
     projDesc: txt(kid(root, "Description")),
     projNotes: noteRefs(root),
-    codes, codeByGuid, noteByGuid, sources: ctx.sources, notes
+    codes, codeByGuid, noteByGuid, sources: ctx.sources, notes,
+    cases: readCases(root, varByGuid)
   };
 }
 
@@ -1685,6 +1666,62 @@ function stripMemoCopies(B, desc, refs) {
   return d;
 }
 
+// ---- src/js/model/build-cases.js
+/**
+ * model/build-cases.js – REFI-QDA cases -> jellyqda cases.
+ *
+ * Rows for the tables `cases` (name, description, variables in meta_json
+ * as {"variables": {...}}, like qda_case_set_var()) and `case_members`
+ * (a whole document: start/end NULL; a passage: start/end in jellyqda
+ * counting, from B.selPos filled by model/add-source.js).
+ *
+ * Nothing is dropped silently:
+ *   - a case without any document is still created (name, description,
+ *     variables) and named in a warning; for QualCoder files the warning
+ *     says why (QualCoder does not export which text documents belong to a
+ *     case) – TX.w.casesEmpty / casesQc
+ *   - members pointing to an unknown document or selection are counted
+ *     (TX.w.casesLost)
+ * Case names are unique in jellyqda: duplicates get " (2)", " (3)", …
+ *
+ * @param {object} B  model builder state (needs P.cases, P.srcByGuid, srcId, selPos)
+ */
+function buildCases(B) {
+  const names = new Set(), empty = [];
+  let lost = 0;
+  B.caseRows = []; B.caseMemberRows = [];
+  for (const c of B.P.cases) {
+    const base = c.name.trim() || TX.noname;
+    let name = base, k = 2;
+    while (names.has(name)) name = base + " (" + k++ + ")";
+    names.add(name);
+    const id = B.caseRows.length + 1;
+    const meta = Object.keys(c.vars).length ? { variables: c.vars } : {};
+    B.caseRows.push({ id, name, description: c.desc || "", meta_json: JSON.stringify(meta) });
+    const seen = new Set();
+    const member = (source_id, start, end) => {
+      const key = source_id + ":" + start + ":" + end;
+      if (seen.has(key)) return;
+      seen.add(key);
+      B.caseMemberRows.push({ id: B.caseMemberRows.length + 1, case_id: id, source_id, start, end });
+    };
+    for (const g of c.docs) {
+      const sid = B.srcId.get(g);
+      if (sid) member(sid, null, null); else lost++;
+    }
+    for (const g of c.sels) {
+      const p = B.selPos.get(g);
+      if (p) member(p.source_id, p.start, p.end); else lost++;
+    }
+    if (!seen.size) empty.push(name);
+  }
+  if (empty.length) {
+    B.notes.push(TX.w.casesEmpty(empty));
+    if (/^QualCoder/i.test(B.origin)) B.notes.push(TX.w.casesQc);
+  }
+  if (lost) B.notes.push(TX.w.casesLost(lost));
+}
+
 // ---- src/js/model/describe-shift.js
 /**
  * model/describe-shift.js – human-readable name of a detected position shift.
@@ -1787,6 +1824,9 @@ async function addSource(B, s) {
 
   let outside = 0;
   sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  // positions of all selections, for the passages of cases (model/build-cases.js)
+  if (s.guid) B.srcId.set(s.guid, id);
+  sels.forEach((sel, i) => { if (sel.guid && cv.pos[i]) B.selPos.set(sel.guid, { source_id: id, start: cv.pos[i][0], end: cv.pos[i][1] }); });
   if (outside) B.notes.push(TX.w.outside(name, outside));
 
   // the description without copies of the document's notes (strip-memo-copies.js)
@@ -1831,7 +1871,7 @@ function buildEvents(B) {
   }));
   events.push({
     action: "qdpx_convert",
-    details: JSON.stringify({ file: B.fileName, origin: B.origin, sources: B.srcRows.length, codes: B.codeRows.length, codings: B.codingRows.length, memos: B.memoRows.length, notes: B.notes, desc: TX.conv + " " + B.fileName }),
+    details: JSON.stringify({ file: B.fileName, origin: B.origin, sources: B.srcRows.length, codes: B.codeRows.length, codings: B.codingRows.length, memos: B.memoRows.length, cases: B.caseRows.length, notes: B.notes, desc: TX.conv + " " + B.fileName }),
     created_at: t
   });
   events.forEach((e, i) => e.id = i + 1);
@@ -1850,6 +1890,8 @@ function buildEvents(B) {
  *   P, t (timestamp), origin, fileName, notes[]   – input / settings
  *   codeRows[], codeId (Map code -> id)           – model/build-code-rows.js
  *   srcRows[], codingRows[], memoRows[]           – filled by add-source.js …
+ *   srcId, selPos (GUID -> row / position)        – add-source.js, for
+ *   caseRows[], caseMemberRows[]                    model/build-cases.js
  *   usedNames, nVars (Set), nocode, check         – bookkeeping
  *
  * Descriptions lose the copies of their own notes first
@@ -1868,7 +1910,8 @@ async function buildModel(P, fileName) {
   const B = {
     P, fileName, t: now(), notes: P.notes.slice(),
     origin: (P.origin || "REFI-QDA").trim(),
-    srcRows: [], codingRows: [], memoRows: [],
+    srcRows: [], codingRows: [], memoRows: [], caseRows: [], caseMemberRows: [],
+    srcId: new Map(), selPos: new Map(),     // source / selection GUID -> jellyqda (for cases)
     usedNames: new Set(), nVars: new Set(), nocode: 0,
     check: { checked: 0, ok: 0, shifted: null }
   };
@@ -1876,6 +1919,7 @@ async function buildModel(P, fileName) {
   buildCodeRows(B);
   for (const s of P.sources) await addSource(B, s);
   if (B.nocode) B.notes.push(TX.w.nocode(B.nocode));
+  buildCases(B);
 
   B.codeRows.forEach((c) => c.src.notes.forEach((g) => addNoteMemo(B, g, "code", { code_id: c.id })));
   const projDesc = stripMemoCopies(B, P.projDesc, P.projNotes);   // no second copy of project memos
@@ -1900,6 +1944,7 @@ async function buildModel(P, fileName) {
   const events = buildEvents(B);
   return {
     srcRows: B.srcRows, codeRows: B.codeRows, codingRows: B.codingRows, memoRows: B.memoRows,
+    caseRows: B.caseRows, caseMemberRows: B.caseMemberRows,
     events, notes: B.notes, nVars: B.nVars.size, check: B.check, outName: B.outName, origin: B.origin
   };
 }
@@ -1930,22 +1975,30 @@ const UTF8 = new TextEncoder();
  *   therefore stored as NULL in the record (see sqlite/sqlite-bytes.js).
  * TABLE_ORDER: order in which tables are written; `sqlite_sequence` (the
  *   AUTOINCREMENT counter table) is registered right after `sources`.
+ * AUTOINDEX: the automatic index SQLite needs for a UNIQUE column
+ *   (cases.name); written by sqlite/build-index.js. Without it the file
+ *   reads fine but the first INSERT fails ("disk image is malformed").
  */
 const SCHEMA = {
   sources: "CREATE TABLE sources (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      name TEXT NOT NULL,\n      format TEXT NOT NULL,\n      frozen_text TEXT NOT NULL,\n      meta_json TEXT NOT NULL DEFAULT '{}'\n    )",
   codes: "CREATE TABLE codes (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      label TEXT NOT NULL,\n      parent_id INTEGER REFERENCES codes(id) ON DELETE CASCADE,\n      color TEXT NOT NULL DEFAULT '#E69F00',\n      description TEXT NOT NULL DEFAULT '',\n      anchor TEXT DEFAULT '',\n      coding_rule TEXT DEFAULT ''\n    )",
   codings: "CREATE TABLE codings (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,\n      code_id INTEGER NOT NULL REFERENCES codes(id) ON DELETE CASCADE,\n      start INTEGER NOT NULL,\n      end INTEGER NOT NULL,\n      memo TEXT NOT NULL DEFAULT '',\n      paraphrase TEXT DEFAULT '',\n      generalization TEXT DEFAULT '',\n      CHECK (start >= 1 AND end >= start)\n    )",
   memos: "CREATE TABLE memos (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      text_ TEXT NOT NULL,\n      created_at TEXT NOT NULL,\n      kind TEXT NOT NULL DEFAULT 'project',\n      title TEXT NOT NULL DEFAULT '',\n      source_id INTEGER REFERENCES sources(id) ON DELETE CASCADE,\n      code_id INTEGER REFERENCES codes(id) ON DELETE CASCADE,\n      start INTEGER,\n      end INTEGER,\n      updated_at TEXT\n    )",
+  cases: "CREATE TABLE cases (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      name TEXT NOT NULL UNIQUE,\n      description TEXT DEFAULT '',\n      meta_json TEXT DEFAULT '{}'\n    )",
+  case_members: "CREATE TABLE case_members (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      case_id INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE,\n      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,\n      start INTEGER,\n      end INTEGER,\n      CHECK ((start IS NULL AND end IS NULL) OR (start >= 1 AND end >= start))\n    )",
   events: "CREATE TABLE events (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      action TEXT NOT NULL,\n      details TEXT NOT NULL DEFAULT '{}',\n      created_at TEXT NOT NULL\n    )"
 };
+const AUTOINDEX = { cases: { name: "sqlite_autoindex_cases_1", cols: ["name"] } };
 const COLS = {
   sources: ["id", "name", "format", "frozen_text", "meta_json"],
   codes: ["id", "label", "parent_id", "color", "description", "anchor", "coding_rule"],
   codings: ["id", "source_id", "code_id", "start", "end", "memo", "paraphrase", "generalization"],
   memos: ["id", "text_", "created_at", "kind", "title", "source_id", "code_id", "start", "end", "updated_at"],
-  events: ["id", "action", "details", "created_at"]
+  events: ["id", "action", "details", "created_at"],
+  cases: ["id", "name", "description", "meta_json"],
+  case_members: ["id", "case_id", "source_id", "start", "end"]
 };
-const TABLE_ORDER = [["sources", "srcRows"], ["codes", "codeRows"], ["codings", "codingRows"], ["memos", "memoRows"], ["events", "events"]];
+const TABLE_ORDER = [["sources", "srcRows"], ["codes", "codeRows"], ["codings", "codingRows"], ["memos", "memoRows"], ["events", "events"], ["cases", "caseRows"], ["case_members", "caseMemberRows"]];
 
 // ---- src/js/sqlite/varint.js
 /**
@@ -2106,6 +2159,143 @@ function interiorCell(childPage, key) {
   return c;
 }
 
+// ---- src/js/sqlite/index-cell.js
+/**
+ * sqlite/index-cell.js – build an index b-tree cell, spilling to overflow pages.
+ *
+ * Leaf cell     = varint(payload size) + payload start [+ 4-byte overflow page]
+ * Interior cell = 4-byte left child page + the same.
+ * The payload is the index record (the indexed columns + the table rowid).
+ * Index pages keep less payload locally than table leaves: at most
+ * X = (U−12)·64/255 − 23 bytes (https://sqlite.org/fileformat2.html#b_tree_pages);
+ * the rest goes into a chain of overflow pages like in sqlite/leaf-cell.js.
+ *
+ * @param {object} pager
+ * @param {Uint8Array} payload  record from sqlite/encode-record.js
+ * @param {number|null} leftChild  page number for interior cells, null for leaves
+ * @returns {Uint8Array} the cell
+ */
+function indexCell(pager, payload, leftChild) {
+  const U = PAGE_SIZE, P = payload.length;
+  const X = Math.floor((U - 12) * 64 / 255) - 23, Mn = Math.floor((U - 12) * 32 / 255) - 23;
+  let local = P;
+  if (P > X) { const K = Mn + ((P - Mn) % (U - 4)); local = K <= X ? K : Mn; }
+
+  const pre = leftChild != null ? 4 : 0, head = varint(P);
+  const cell = new Uint8Array(pre + head.length + local + (local < P ? 4 : 0));
+  if (pre) new DataView(cell.buffer).setUint32(0, leftChild);
+  cell.set(head, pre);
+  cell.set(payload.subarray(0, local), pre + head.length);
+
+  if (local < P) {
+    let rest = payload.subarray(local), prev = null, first = 0;
+    while (rest.length) {
+      const pg = pager.alloc(), chunk = rest.subarray(0, U - 4);
+      pager.pages[pg - 1].set(chunk, 4);
+      if (prev) new DataView(pager.pages[prev - 1].buffer).setUint32(0, pg); else first = pg;
+      prev = pg;
+      rest = rest.subarray(U - 4);
+    }
+    new DataView(cell.buffer).setUint32(pre + head.length + local, first);
+  }
+  return cell;
+}
+
+// ---- src/js/sqlite/build-index.js
+/**
+ * sqlite/build-index.js – write an index b-tree (e.g. the automatic index
+ * of a UNIQUE column), bottom-up.
+ *
+ * Why: a UNIQUE constraint (cases.name in jellyqda) needs its index
+ * "sqlite_autoindex_<table>_1" in the file. Without it SQLite can still
+ * read the table, but the first INSERT reports "database disk image is
+ * malformed".
+ *
+ * Unlike a table b-tree, an index b-tree keeps entries in its interior
+ * pages too: between two child pages sits one entry that is larger than
+ * everything left of it and smaller than everything right of it. So each
+ * level is built from a list  child, entry, child, entry, …, child:
+ * pages are packed greedily (leaves: 0x0a, interior: 0x02 with the last
+ * child as right-most pointer), and the entry after each full page moves up
+ * one level as separator.
+ *
+ * @param {object} pager
+ * @param {Array<Array>} keys  one value array per row, e.g. [name, rowid];
+ *   sorted here with SQLite's BINARY collation (bytes of the UTF-8 text)
+ * @returns {number} root page number
+ */
+function buildIndex(pager, keys) {
+  const PS = PAGE_SIZE;
+  const cmp = (a, b) => {
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const x = a[i], y = b[i];
+      if (x === y) continue;
+      if (typeof x === "number" && typeof y === "number") return x - y;
+      const bx = UTF8.encode(String(x)), by = UTF8.encode(String(y));
+      for (let j = 0; j < Math.min(bx.length, by.length); j++) if (bx[j] !== by[j]) return bx[j] - by[j];
+      return bx.length - by.length;
+    }
+    return 0;
+  };
+  const payloads = keys.slice().sort(cmp).map(encodeRecord);
+
+  // 1. leaves: greedy, one entry between two leaves goes up as separator
+  let level = [];            // alternating {pg} and {payload}
+  let cur = [], used = 8;
+  const flushLeaf = () => {
+    const pg = pager.alloc();
+    writePage(pager, pg, 0x0a, cur.map((p) => indexCell(pager, p, null)));
+    level.push({ pg });
+    cur = []; used = 8;
+  };
+  for (let i = 0; i < payloads.length; i++) {
+    const size = 2 + indexCellSize(payloads[i], false);
+    // page full: this entry becomes the separator -- unless it is the last
+    // one, which then opens a new leaf (no empty leaf at the end)
+    if (cur.length && used + size > PS && i < payloads.length - 1) {
+      flushLeaf();
+      level.push({ payload: payloads[i] });     // separator, not stored in a leaf
+      continue;
+    }
+    if (cur.length && used + size > PS) flushLeaf();
+    cur.push(payloads[i]);
+    used += size;
+  }
+  flushLeaf();
+
+  // 2. interior levels until one page is left
+  while (level.length > 1) {
+    const next = [];
+    let cells = [], u = 12, i = 0;
+    while (i < level.length) {
+      const child = level[i], sep = level[i + 1];
+      // last child of the level, or the next cell would not fit: close the page
+      if (!sep || (cells.length && u + 2 + 4 + indexCellSize(sep.payload, true) > PS)) {
+        const pg = pager.alloc();
+        writePage(pager, pg, 0x02, cells, child.pg);
+        next.push({ pg });
+        if (sep) next.push(sep);                  // moves up one level
+        cells = []; u = 12; i += 2;
+        continue;
+      }
+      cells.push(indexCell(pager, sep.payload, child.pg));
+      u += 2 + 4 + indexCellSize(sep.payload, true) - 4;
+      i += 2;
+    }
+    level = next;
+  }
+  return level[0].pg;
+}
+
+// size of an index cell without writing overflow pages (for packing)
+function indexCellSize(payload, interior) {
+  const U = PAGE_SIZE, P = payload.length;
+  const X = Math.floor((U - 12) * 64 / 255) - 23, Mn = Math.floor((U - 12) * 32 / 255) - 23;
+  let local = P;
+  if (P > X) { const K = Mn + ((P - Mn) % (U - 4)); local = K <= X ? K : Mn; }
+  return (interior ? 4 : 0) + varint(P).length + local + (local < P ? 4 : 0);
+}
+
 // ---- src/js/sqlite/write-page.js
 /**
  * sqlite/write-page.js – fill one b-tree page with cells.
@@ -2232,8 +2422,9 @@ function writeHeader(pager) {
  * Writes a valid SQLite 3 database without any library, following the
  * documented file format (https://sqlite.org/fileformat2.html): one table
  * b-tree per table (with overflow pages for long texts), sqlite_sequence for
- * AUTOINCREMENT, and sqlite_master on page 1. No indexes – jellyqda creates
- * them on the first qda_open().
+ * AUTOINCREMENT, the automatic index of UNIQUE columns (AUTOINDEX in
+ * sqlite/schema.js) and sqlite_master on page 1. Other indexes are not
+ * written – jellyqda creates them on the first qda_open().
  *
  * Quick check of an output file:
  *   sqlite3 file.jellyqda "PRAGMA integrity_check"
@@ -2251,6 +2442,8 @@ function sqliteBytes(M) {
     // id is the rowid alias -> stored as NULL in the record
     const root = buildTree(pager, rows.map((r) => [r.id, COLS[name].map((c) => c === "id" ? null : r[c] === undefined ? null : r[c])]));
     master.push([rid++, ["table", name, name, root, SCHEMA[name]]]);
+    const ai = AUTOINDEX[name];
+    if (ai) master.push([rid++, ["index", ai.name, name, buildIndex(pager, rows.map((r) => ai.cols.map((c) => r[c]).concat([r.id]))), null]]);
     // root page of sqlite_sequence is only known later (-1 = placeholder)
     if (name === "sources") master.push([rid++, ["table", "sqlite_sequence", "sqlite_sequence", -1, "CREATE TABLE sqlite_sequence(name,seq)"]]);
     if (rows.length) seq.push([seq.length + 1, [name, rows[rows.length - 1].id]]);
@@ -2456,6 +2649,25 @@ function docsHtml(M) {
   }).join("") + "</div>";
 }
 
+// ---- src/js/ui/cases-html.js
+/**
+ * ui/cases-html.js – list of the converted cases with their members
+ * (whole documents and passages) and variables.
+ *
+ * @param {object} M
+ * @returns {string} HTML ("" without cases)
+ */
+function casesHtml(M) {
+  if (!M.caseRows.length) return "";
+  return "<h4>" + TX.cases + '</h4><div class="list">' + M.caseRows.map((c) => {
+    const m = M.caseMemberRows.filter((r) => r.case_id === c.id);
+    const docs = m.filter((r) => r.start === null).length, pas = m.length - docs;
+    const vars = JSON.parse(c.meta_json).variables;
+    return '<div class="li"><span class="t"><b>' + esc(c.name) + "</b><small>" + TX.caseMembers(docs, pas)
+      + (vars ? " · " + esc(Object.entries(vars).map(([k, v]) => k + ": " + v).join(", ")) : "") + "</small></span></div>";
+  }).join("") + "</div>";
+}
+
 // ---- src/js/ui/notes-html.js
 /**
  * ui/notes-html.js – "What was not carried over": all warnings, deduplicated.
@@ -2484,6 +2696,7 @@ function render() {
     checkHtml(M) +
     (M.codeRows.length ? "<h4>" + TX.tree + "</h4>" + treeHtml(M.codeRows, M.codingRows) : "") +
     docsHtml(M) +
+    casesHtml(M) +
     (M.codingRows.length ? "<h4>" + TX.sample + '</h4><p class="small muted" style="margin-top:0">' + TX.sampleD + '</p><div id="smp">' + sampleHtml(M) + '</div><button class="btn small" id="again">' + TX.again + "</button>" : "") +
     notesHtml(M);
   $("fname").value = M.outName;

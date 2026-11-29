@@ -12,7 +12,7 @@
  * @param {File} file
  * @returns {Promise<object>} P = {
  *   kind: "project"|"codebook", projName, origin, projDesc, projNotes[],
- *   codes[], codeByGuid, noteByGuid, sources[], notes[] }
+ *   codes[], codeByGuid, noteByGuid, sources[], notes[], cases[] }
  */
 async function readProject(file) {
   const notes = [];
@@ -25,7 +25,6 @@ async function readProject(file) {
 
   const ctx = { zip, notes, varByGuid, sources: [], srcByGuid: new Map() };
   await readSources(root, ctx);
-  applyCases(root, ctx.srcByGuid, varByGuid, notes);
   applySets(root, ctx.srcByGuid, notes);
   noteUnsupported(root, notes);
 
@@ -35,6 +34,7 @@ async function readProject(file) {
     origin: attr(root, "origin") || "",
     projDesc: txt(kid(root, "Description")),
     projNotes: noteRefs(root),
-    codes, codeByGuid, noteByGuid, sources: ctx.sources, notes
+    codes, codeByGuid, noteByGuid, sources: ctx.sources, notes,
+    cases: readCases(root, varByGuid)
   };
 }

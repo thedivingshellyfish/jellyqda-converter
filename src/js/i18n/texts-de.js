@@ -20,6 +20,7 @@ const TEXTS_DE = {
   s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
   working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
   k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
+  cases: "Fälle", caseMembers: (d, p) => d + " Dokument" + (d === 1 ? "" : "e") + " · " + p + " Textstelle" + (p === 1 ? "" : "n"),
   origin: "Herkunft", tree: "Codebaum", docs: "Dokumente", docCod: (n) => n + (n === 1 ? " Coding" : " Codings"), docChars: (n) => n.toLocaleString("de-DE") + " Zeichen",
   sample: "Stichprobe: Stimmen die Markierungen?", sampleD: "Zufällig ausgewählte Codings mit dem markierten Text. Wenn die Ausschnitte zum Code passen, sind die Positionen richtig übernommen.",
   again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem mitgelieferten Ausschnitt überein.",
@@ -42,9 +43,9 @@ const TEXTS_DE = {
     dup: (a, b) => "Doppelter Code-Name „" + a + "“ umbenannt in „" + b + "“.", memo: "Ein Hauptcode hieß „Memo“ und wurde in „Memo (MAXQDA)“ umbenannt (jellyqda reserviert diesen Namen).",
     slash: (a) => "„/“ im Code-Namen „" + a + "“ ersetzt (jellyqda trennt Pfade mit „ / “).", bom: "Byte-Order-Mark am Textanfang entfernt.",
     links: (k) => k + " Verknüpfung(en) zwischen Elementen (Links) gibt es in jellyqda nicht.", graphs: (k) => k + " Map(s)/Grafik(en) übersprungen.",
-    casesEmpty: (l) => "Fälle ohne zugeordnete Dokumente: " + l.map((x) => "„" + x + "“").join(", ") + " – nicht übernommen (samt Fallvariablen). In jellyqda kannst du sie unter „Dokumente → Fälle …“ neu anlegen und Dokumente zuordnen.",
-    casesQc: "Das liegt an QualCoder: Es exportiert die Zuordnung von Textdokumenten zu Fällen nicht (nur bei Bildern und Audio). Tipp: Leg in QualCoder vorher eine Dokumentvariable mit dem Fallnamen an – daraus macht jellyqda mit qda_cases_from_variable() alle Fälle in einem Schritt.",
-    casesSel: (k) => k + " Textstellen-Zuordnung(en) zu Fällen nicht übernommen – in jellyqda unter „Dokumente → Fälle …“ neu zuordnen.",
+    casesEmpty: (l) => "Fälle ohne zugeordnete Dokumente: " + l.map((x) => "„" + x + "“").join(", ") + " – als Fall übernommen (mit Beschreibung und Fallvariablen), aber noch leer. In jellyqda unter „Dokumente → Fälle …“ Dokumente oder Textstellen zuordnen.",
+    casesQc: "Das liegt an QualCoder: Es exportiert nicht, welche Textdokumente zu einem Fall gehören (nur bei Bildern und Audio). Tipp: Leg in QualCoder vorher eine Dokumentvariable mit dem Fallnamen an – daraus macht jellyqda mit qda_cases_from_variable() die Zuordnung in einem Schritt.",
+    casesLost: (k) => k + " Zuordnung(en) zu Fällen zeigen auf ein Dokument oder eine Textstelle, die es in der Datei nicht gibt – übersprungen.",
     notesel: (k) => k + " Markierung(en) innerhalb von Memos ohne Dokument – die Memos sind als Projekt-Memos übernommen, mit der Position im Text.",
     noteselQc: (k) => k + " Annotation(en) ohne Dokument – das liegt an QualCoder: Es verknüpft beim Export nur die erste Annotation je Dokument. Die übrigen sind als Projekt-Memos übernommen, mit ihrer Position; in jellyqda kannst du sie dort als Textstellen-Memo neu anlegen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
     enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
@@ -52,6 +53,6 @@ const TEXTS_DE = {
   shift: { lf: "ohne Wagenrücklauf (CR) in den Zeilenumbrüchen", from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
   unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
   looseSel: (s) => "[Markierung ohne Dokument: Zeichen " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
-  vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
+  vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
   noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Abtauchen: dunkles Design", themeSurface: "Auftauchen: helles Design"
 };

@@ -9,6 +9,8 @@
  *   P, t (timestamp), origin, fileName, notes[]   – input / settings
  *   codeRows[], codeId (Map code -> id)           – model/build-code-rows.js
  *   srcRows[], codingRows[], memoRows[]           – filled by add-source.js …
+ *   srcId, selPos (GUID -> row / position)        – add-source.js, for
+ *   caseRows[], caseMemberRows[]                    model/build-cases.js
  *   usedNames, nVars (Set), nocode, check         – bookkeeping
  *
  * Descriptions lose the copies of their own notes first
@@ -27,7 +29,8 @@ async function buildModel(P, fileName) {
   const B = {
     P, fileName, t: now(), notes: P.notes.slice(),
     origin: (P.origin || "REFI-QDA").trim(),
-    srcRows: [], codingRows: [], memoRows: [],
+    srcRows: [], codingRows: [], memoRows: [], caseRows: [], caseMemberRows: [],
+    srcId: new Map(), selPos: new Map(),     // source / selection GUID -> jellyqda (for cases)
     usedNames: new Set(), nVars: new Set(), nocode: 0,
     check: { checked: 0, ok: 0, shifted: null }
   };
@@ -35,6 +38,7 @@ async function buildModel(P, fileName) {
   buildCodeRows(B);
   for (const s of P.sources) await addSource(B, s);
   if (B.nocode) B.notes.push(TX.w.nocode(B.nocode));
+  buildCases(B);
 
   B.codeRows.forEach((c) => c.src.notes.forEach((g) => addNoteMemo(B, g, "code", { code_id: c.id })));
   const projDesc = stripMemoCopies(B, P.projDesc, P.projNotes);   // no second copy of project memos
@@ -59,6 +63,7 @@ async function buildModel(P, fileName) {
   const events = buildEvents(B);
   return {
     srcRows: B.srcRows, codeRows: B.codeRows, codingRows: B.codingRows, memoRows: B.memoRows,
+    caseRows: B.caseRows, caseMemberRows: B.caseMemberRows,
     events, notes: B.notes, nVars: B.nVars.size, check: B.check, outName: B.outName, origin: B.origin
   };
 }

@@ -27,7 +27,7 @@ For the QualCoder leg, also set `QUALCODER_SRC` (the `src/` folder of a
 
 | File | Step |
 |------|------|
-| `make_project.R` | builds a jellyqda project from input files with CRLF, lone CR, UTF-8 BOM, UTF-16 LE BOM, Windows-1252, NFD, emoji and a long text; nested codes, guideline, codings with comment/paraphrase, all memo kinds, variables, a case; exports `original.qdpx` |
+| `make_project.R` | builds a jellyqda project from input files with CRLF, lone CR, UTF-8 BOM, UTF-16 LE BOM, Windows-1252, NFD, emoji and a long text; nested codes, guideline, codings with comment/paraphrase, all memo kinds, variables, cases (whole documents, a passage, an empty case); exports `original.qdpx` |
 | `mutate_qdpx.py` | derives variants of the same project: `crlf`, `bom_utf8`, `utf16le`, `cp1252`, `crlf_bom`, `maxqda_shift` (excerpts + 1-based inclusive positions) |
 | `qualcoder_roundtrip.py` | optional: imports `original.qdpx` into QualCoder and exports it again (`qualcoder`, `qualcoder_maxqda_endings`); then adds content the way QualCoder stores it – file, code and project memo, journal entry, two annotations in one document, a case with a whole document and a passage – and exports `qualcoder_native` (+ `qualcoder_native_expect.json`) for the direction QualCoder → jellyqda |
 | `convert.js` | runs the built converter on every variant via `window.__jq` |
@@ -40,7 +40,9 @@ Per variant: the file opens with `qda_open()`; document names and frozen texts
 are identical; same code tree, colours, guideline text; codings at the same
 positions **and** with the same marked text; comment/paraphrase/generalisation
 kept; passage memos at the same place; document/code/project memos present;
-the same number of memos per kind; document variables kept; case members marked.
+the same number of memos per kind; document variables kept; cases with the same
+name, description and variables, and the same members (whole documents, and
+passages with the same marked text).
 Before that, `jellyqda import` checks that jellyqda itself imported every
 input file without keeping a byte order mark.
 

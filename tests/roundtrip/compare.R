@@ -16,7 +16,7 @@
 #   - anchor / coding rule: exported into the code description
 #   - paraphrase / generalisation: exported into the coding comment
 #   - memo titles: the export names untitled memos by their kind
-#   - cases: become document variables ("Fall"/"Case")
+#   - case member ids and order (cases are compared by name)
 #   - the export's project description becomes an extra project memo
 #   - copies of memos in descriptions (jellyqda >= 0.10.1 writes them for
 #     QualCoder): the converter must drop them, so the counts per kind
@@ -60,8 +60,18 @@ read_project <- function(file) {
   memos$doc <- ifelse(is.na(memos$source_id), "", sname[as.character(memos$source_id)])
   memos$code <- ifelse(is.na(memos$code_id), "", cp[as.character(memos$code_id)])
   vars <- lapply(src$meta_json, function(j) unlist(jsonlite::fromJSON(j)$variables))
+  # cases (jellyqda >= 0.10): name, description, variables, members as
+  # "doc" (whole document) or "doc | marked text" (passage)
+  cases <- if ("cases" %in% DBI::dbListTables(db)) q(db, "SELECT id, name, description, meta_json FROM cases") else data.frame(id = integer(), name = character(), description = character(), meta_json = character())
+  mem <- if ("case_members" %in% DBI::dbListTables(db)) q(db, "SELECT case_id, source_id, start, end FROM case_members") else data.frame(case_id = integer(), source_id = integer(), start = integer(), end = integer())
+  cases$vars <- vapply(cases$meta_json, function(j) { v <- unlist(jsonlite::fromJSON(j)$variables); if (length(v)) paste(sort(paste0(names(v), "=", v)), collapse = ", ") else "" }, "")
+  cases$members <- vapply(cases$id, function(i) {
+    m <- mem[mem$case_id == i, , drop = FALSE]
+    paste(sort(ifelse(is.na(m$start), sname[as.character(m$source_id)],
+                      paste(sname[as.character(m$source_id)], substr(ftext[as.character(m$source_id)], m$start, m$end), sep = " | "))), collapse = " ; ")
+  }, "")
   names(vars) <- src$name
-  list(src = src, codes = codes, cp = cp, cods = cods, memos = memos, vars = vars)
+  list(src = src, codes = codes, cp = cp, cods = cods, memos = memos, vars = vars, cases = cases)
 }
 
 key_cod <- function(d) paste(d$doc, d$code, d$start, d$end, sep = " | ")
@@ -74,7 +84,7 @@ qualcoder_losses <- c(
   "codes: colours" = "QualCoder maps colours to its own palette",
   "memos: document/code/project memos present" = "QualCoder keeps one memo per document, code and project: code memos come back inside the code description, several project memos as one (their content is checked by 'memos: content arrived')",
   "memos: same number per kind" = "see document/code/project memos",
-  "cases: members marked with case variable" = "QualCoder exports text documents of a case without <SourceRef> (only files with positions 0..0, i.e. pictures/audio) and case passages not at all"
+  "cases: members (documents and passages with the same text)" = "QualCoder exports text documents of a case without <SourceRef> (only files with positions 0..0, i.e. pictures/audio) and case passages not at all"
 )
 KNOWN_LOSSES <- list(qualcoder = qualcoder_losses, qualcoder_maxqda_endings = qualcoder_losses)
 # QualCoder -> jellyqda (content created in QualCoder, checked at the end)
@@ -188,8 +198,13 @@ for (f in sort(list.files(file.path(wd, "converted"), "\\.jellyqda$", full.names
     if (length(k)) paste0(n, ": ", paste(k, collapse = ","))
   }))
   add(v, "variables: document variables kept", !length(var_bad), paste(var_bad, collapse = "; "))
-  cases <- vapply(C$vars, function(x) "Person 1" %in% x, TRUE)
-  add(v, "cases: members marked with case variable", sum(cases) == 2, paste(names(cases)[cases], collapse = ", "))
+  # 6. cases: real jellyqda cases with description, variables and members
+  ck <- function(d) paste(d$name, trim(d$description), d$vars, sep = " | ")
+  add(v, "cases: names, descriptions, variables", setequal(ck(O$cases), ck(C$cases)),
+      paste(c(setdiff(ck(O$cases), ck(C$cases)), setdiff(ck(C$cases), ck(O$cases))), collapse = "; "))
+  mk <- function(d) paste(d$name, d$members, sep = " :: ")
+  add(v, "cases: members (documents and passages with the same text)", setequal(mk(O$cases), mk(C$cases)),
+      paste(setdiff(mk(O$cases), mk(C$cases)), collapse = "; "))
 }
 
 # QualCoder -> jellyqda: content created in QualCoder (qualcoder_roundtrip.py
@@ -225,13 +240,13 @@ if (file.exists(nf) && file.exists(ef)) {
       any(N$memos$kind == "passage" & vapply(N$memos$text_, function(t) grepl(b$text, t, fixed = TRUE), TRUE)),
       "QualCoder exports it without a link to its document")
   add(v, "2nd annotation: converter reports it", any(grepl("QualCoder", warns, fixed = TRUE) & grepl("1 ", warns, fixed = TRUE)))
-  # cases: arrive as document variable -- or the converter warns by name
-  in_var <- vapply(N$vars, function(x) E$case$name %in% x, TRUE)
-  warned <- any(grepl(E$case$name, warns, fixed = TRUE))
-  add(v, "case: carried over or reported by name", any(in_var) || warned,
-      if (warned) "reported in the converter's warnings" else "")
-  add(v, "case: whole document carried over", isTRUE(in_var[E$case$doc]),
-      "QualCoder writes <SourceRef> only for files with positions 0..0 (pictures, audio); the converter reports it")
+  # cases: the case itself arrives (name + memo); its documents don't, as
+  # QualCoder does not export them -- the converter must say so by name
+  nc <- N$cases[N$cases$name == E$case$name, , drop = FALSE]
+  add(v, "case: created with its memo", nrow(nc) == 1 && grepl(E$case$memo, nc$description, fixed = TRUE))
+  add(v, "case: missing documents reported by name", any(grepl(E$case$name, warns, fixed = TRUE) & grepl("QualCoder", paste(warns, collapse = " "), fixed = TRUE)))
+  add(v, "case: whole document carried over", nrow(nc) == 1 && grepl(E$case$doc, nc$members, fixed = TRUE),
+      "QualCoder writes <SourceRef> only for files with positions 0..0 (pictures, audio)")
 }
 
 R <- do.call(rbind, results)

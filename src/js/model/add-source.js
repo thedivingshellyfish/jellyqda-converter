@@ -44,6 +44,9 @@ async function addSource(B, s) {
 
   let outside = 0;
   sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  // positions of all selections, for the passages of cases (model/build-cases.js)
+  if (s.guid) B.srcId.set(s.guid, id);
+  sels.forEach((sel, i) => { if (sel.guid && cv.pos[i]) B.selPos.set(sel.guid, { source_id: id, start: cv.pos[i][0], end: cv.pos[i][1] }); });
   if (outside) B.notes.push(TX.w.outside(name, outside));
 
   // the description without copies of the document's notes (strip-memo-copies.js)

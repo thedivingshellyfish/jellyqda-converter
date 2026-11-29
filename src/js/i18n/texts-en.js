@@ -20,6 +20,7 @@ const TEXTS_EN = {
   s2: "Drop the file here", drop: "Drag a <b>.qdpx</b> or <b>.qdc</b> file here", or: "or", pick: "Choose file",
   working: "Converting …", s3: "Check & save the result",
   k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
+  cases: "Cases", caseMembers: (d, p) => d + " document" + (d === 1 ? "" : "s") + " · " + p + " passage" + (p === 1 ? "" : "s"),
   origin: "Origin", tree: "Code tree", docs: "Documents", docCod: (n) => n + (n === 1 ? " coding" : " codings"), docChars: (n) => n.toLocaleString("en-GB") + " characters",
   sample: "Sample: are the markings right?", sampleD: "Randomly chosen codings with their marked text. If the excerpts fit the code, the positions were carried over correctly.",
   again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored in the file.",
@@ -42,9 +43,9 @@ const TEXTS_EN = {
     dup: (a, b) => "Duplicate code name “" + a + "” renamed to “" + b + "”.", memo: "A top-level code was called “Memo” and was renamed to “Memo (MAXQDA)” (jellyqda reserves this name).",
     slash: (a) => "Replaced “/” in the code name “" + a + "” (jellyqda separates paths with “ / ”).", bom: "Removed a byte order mark at the start of a text.",
     links: (k) => k + " link(s) between items – jellyqda has no links.", graphs: (k) => k + " map(s)/graph(s) skipped.",
-    casesEmpty: (l) => "Cases without assigned documents: " + l.map((x) => "“" + x + "”").join(", ") + " – not carried over (including their case variables). In jellyqda you can create them again under “Documents → Cases …” and assign documents.",
-    casesQc: "This is due to QualCoder: it does not export which text documents belong to a case (only for pictures and audio). Tip: in QualCoder, first add a document variable with the case name – jellyqda turns it into all cases in one step with qda_cases_from_variable().",
-    casesSel: (k) => k + " passage assignment(s) to cases not carried over – assign them again in jellyqda under “Documents → Cases …”.",
+    casesEmpty: (l) => "Cases without assigned documents: " + l.map((x) => "“" + x + "”").join(", ") + " – carried over as cases (with description and case variables), but still empty. In jellyqda, assign documents or passages under “Documents → Cases …”.",
+    casesQc: "This is due to QualCoder: it does not export which text documents belong to a case (only for pictures and audio). Tip: in QualCoder, first add a document variable with the case name – jellyqda turns it into the assignment in one step with qda_cases_from_variable().",
+    casesLost: (k) => k + " case assignment(s) point to a document or passage that is not in the file – skipped.",
     notesel: (k) => k + " marking(s) inside memos without a document – the memos are carried over as project memos, with the position in the text.",
     noteselQc: (k) => k + " annotation(s) without a document – this is due to QualCoder: on export it links only the first annotation of each document. The others are carried over as project memos, with their position; in jellyqda you can create them again as passage memos.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
     enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
@@ -52,6 +53,6 @@ const TEXTS_EN = {
   shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
   unexpected: "Unexpected error: ", defaultName: "project",
   looseSel: (s) => "[Marking without a document: characters " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
-  vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
+  vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
   noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Dive: dark theme", themeSurface: "Surface: light theme"
 };

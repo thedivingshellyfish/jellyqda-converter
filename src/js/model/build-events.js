@@ -19,7 +19,7 @@ function buildEvents(B) {
   }));
   events.push({
     action: "qdpx_convert",
-    details: JSON.stringify({ file: B.fileName, origin: B.origin, sources: B.srcRows.length, codes: B.codeRows.length, codings: B.codingRows.length, memos: B.memoRows.length, notes: B.notes, desc: TX.conv + " " + B.fileName }),
+    details: JSON.stringify({ file: B.fileName, origin: B.origin, sources: B.srcRows.length, codes: B.codeRows.length, codings: B.codingRows.length, memos: B.memoRows.length, cases: B.caseRows.length, notes: B.notes, desc: TX.conv + " " + B.fileName }),
     created_at: t
   });
   events.forEach((e, i) => e.id = i + 1);
