@@ -50,3 +50,14 @@ separate fields (in the coding comment), memo titles, segments, the audit trail.
 
 Variants that passed through QualCoder report known QualCoder losses as `LOSS`
 (listed with reasons in `KNOWN_LOSSES` in `compare.R`) instead of `FAIL`.
+
+## On GitHub Actions
+
+`.github/workflows/roundtrip.yml` runs the test on every push and pull request,
+with jellyqda installed from its `main` branch. If the converter relies on a
+jellyqda change that is not merged yet, the `jellyqda import` check fails
+until it is – or start the workflow by hand (*Actions → roundtrip → Run
+workflow*) with `jellyqda_ref` set to the jellyqda branch. The QualCoder job
+installs QualCoder's Python packages plus the system libraries of PyQt6's
+QtMultimedia (`libva*`, `libdrm2`, `libpulse0`, …) and may fail without
+failing the workflow.
