@@ -526,7 +526,7 @@ const TEXTS_DE = {
     notesel: (k) => k + " Markierung(en) innerhalb von Memos übersprungen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
     enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
   },
-  shift: { from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
+  shift: { lf: "ohne Wagenrücklauf (CR) in den Zeilenumbrüchen", from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
   unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
   vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
   noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Hell/Dunkel umschalten"
@@ -580,7 +580,7 @@ const TEXTS_EN = {
     notesel: (k) => k + " marking(s) inside memos skipped.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
     enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
   },
-  shift: { from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
+  shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
   unexpected: "Unexpected error: ", defaultName: "project",
   vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
   noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Switch light/dark"
@@ -907,8 +907,13 @@ function readCodes(root) {
  * refi/read-notes.js – read all memos (<Notes><Note>) of the project.
  *
  * The memo text is either inline (<PlainTextContent>) or in a separate
- * file (plainTextPath). Codings inside memos (<PlainTextSelection>) can't be
- * represented in jellyqda and only produce a warning.
+ * file (plainTextPath).
+ *
+ * <PlainTextSelection>s inside a note are kept in `sels`. QualCoder exports
+ * passage annotations this way: the note holds the position, the document
+ * points to the note with a <NoteRef> (see model/add-source.js). All other
+ * selections inside notes can't be represented in jellyqda and are counted
+ * in a warning at the end (model/build-model.js).
  *
  * `used` is set later by model/add-note-memo.js; memos that are never
  * referenced end up as project memos (see model/build-model.js).
@@ -916,7 +921,8 @@ function readCodes(root) {
  * @param {Element} root
  * @param {Map|null} zip
  * @param {string[]} notes  warning list
- * @returns {Promise<Map<string, {name, text, created, used}>>} by GUID
+ * @returns {Promise<Map<string, {name, text, created, sels, used, anchored}>>}
+ *   by GUID; sels = [{s, e}] in REFI-QDA counting
  */
 async function readNotes(root, zip, notes) {
   const noteByGuid = new Map();
@@ -925,13 +931,13 @@ async function readNotes(root, zip, notes) {
     if (!t && attr(n, "plainTextPath")) {
       t = ((await readInternalFile(zip, attr(n, "plainTextPath"), attr(n, "name"), notes)) || "").trim();
     }
-    const sel = kids(n, "PlainTextSelection").length;
-    if (sel) notes.push(TX.w.notesel(sel));
     noteByGuid.set(attr(n, "guid"), {
       name: attr(n, "name") || "",
       text: t || txt(kid(n, "Description")),
       created: attr(n, "creationDateTime") || attr(n, "modifiedDateTime"),
-      used: false
+      sels: kids(n, "PlainTextSelection").map((s) => ({ s: +attr(s, "startPosition"), e: +attr(s, "endPosition") })),
+      used: false,
+      anchored: false
     });
   }
   return noteByGuid;
@@ -1292,6 +1298,43 @@ function detectShift(cps, sels) {
   return { ds: best[0], de: best[1], checked: tests.length, ok: scoreShift(cps, tests, best[0], best[1]) };
 }
 
+// ---- src/js/text/detect-counting.js
+/**
+ * text/detect-counting.js – were line breaks counted with or without CR?
+ *
+ * REFI-QDA counts every character of the text file, so a CRLF line break
+ * is two characters. Some exporters write CRLF files but count positions on
+ * the LF text (one character per line break) – e.g. QualCoder's export
+ * option "add line endings for MAXQDA". Every position after the first line
+ * break is then off by the number of preceding CRs.
+ *
+ * If the text contains CR and the selections carry their marked text, both
+ * readings are tried with text/detect-shift.js (each with its best
+ * off-by-one variant). The LF reading is used if it matches more
+ * selections and at least 30 % of them. A plain "more" (not 50 % more) is
+ * needed here: with CR counting, a short text whose codings mostly sit in
+ * its second line also matches well with the variant "shifted by one".
+ *
+ * @param {string} raw     text as read from the export
+ * @param {object[]} sels  selections ({s, e, name, …})
+ * @returns {{cps: string[], shift: object}} code points to which the
+ *   positions refer, and the shift found on them; `shift.lf` is true when
+ *   the positions were counted without CR (cps is then the LF text)
+ */
+function detectCounting(raw, sels) {
+  const cps = Array.from(raw);
+  const shift = detectShift(cps, sels);
+  if (!shift.checked || raw.indexOf("\r") < 0) return { cps, shift };
+
+  const lfCps = Array.from(raw.replace(/\r\n?/g, "\n"));
+  const lfShift = detectShift(lfCps, sels);
+  if (lfShift.ok > shift.ok && lfShift.ok > shift.checked * 0.3) {
+    lfShift.lf = true;
+    return { cps: lfCps, shift: lfShift };
+  }
+  return { cps, shift };
+}
+
 // ---- src/js/text/clamp.js
 /**
  * text/clamp.js – limit a position to the range 0 … max.
@@ -1313,7 +1356,8 @@ function clamp(p, max) {
  * inclusive. REFI-QDA positions are code points, 0-based, end exclusive.
  *
  * Steps:
- *   1. detect the exporter's counting (text/detect-shift.js)
+ *   1. detect the exporter's counting (text/detect-counting.js: with or
+ *      without CR, text/detect-shift.js: off-by-one variants)
  *   2. CRLF / CR -> LF while recording an old -> new position map
  *   3. NFC-normalise piece by piece between all selection boundaries, so
  *      that a boundary never ends up inside a merged character
@@ -1326,8 +1370,7 @@ function clamp(p, max) {
  *   the selection is empty / outside the text after conversion.
  */
 function convertText(raw, sels) {
-  const cps = Array.from(raw);
-  const shift = detectShift(cps, sels);
+  const { cps, shift } = detectCounting(raw, sels);
 
   // 2. line breaks; map[i] = index in `out` of input code point i
   const map = new Int32Array(cps.length + 1), out = [];
@@ -1517,6 +1560,30 @@ function addNoteMemo(B, ref, kind, extra) {
   addMemoRow(B, Object.assign({ text_: n.text, created_at: n.created || B.t, kind, title: n.name, updated_at: n.created || B.t }, extra));
 }
 
+// ---- src/js/model/comment-repeats-note.js
+/**
+ * model/comment-repeats-note.js – is a selection's comment just a copy of
+ * one of its notes?
+ *
+ * Some exporters write a passage memo twice: as <Description> of the
+ * selection (so programs like QualCoder show it as an annotation) and as a
+ * <NoteRef> to the same note. jellyqda's own export does this, with the
+ * description "<title>: <text>". Without this check every such memo would
+ * appear twice after conversion.
+ *
+ * @param {object} B    model builder state (needs B.P.noteByGuid)
+ * @param {object} sel  selection from refi/read-text-source.js
+ * @returns {boolean} true if the comment equals the text of a referenced
+ *   note, or its "name: text"
+ */
+function commentRepeatsNote(B, sel) {
+  const c = squash(sel.comment);
+  return sel.notes.some((g) => {
+    const n = B.P.noteByGuid.get(g);
+    return !!n && (c === squash(n.text) || c === squash(n.name + ": " + n.text));
+  });
+}
+
 // ---- src/js/model/describe-shift.js
 /**
  * model/describe-shift.js – human-readable name of a detected position shift.
@@ -1525,12 +1592,13 @@ function addNoteMemo(B, ref, kind, extra) {
  * adjusted"). See text/detect-shift.js for the candidates.
  * The exporter's end was inclusive exactly when de − ds = 1.
  *
- * @param {{ds: number, de: number}} shift
+ * @param {{ds: number, de: number, lf?: boolean}} shift
  * @returns {string|null} null if the positions were as specified
  */
 function describeShift(shift) {
-  if (!shift.ds && !shift.de) return null;
+  if (!shift.ds && !shift.de && !shift.lf) return null;
   const parts = [];
+  if (shift.lf) parts.push(TX.shift.lf);
   if (shift.ds === -1) parts.push(TX.shift.from1);
   if (shift.ds === 1) parts.push(TX.shift.by1);
   if (shift.de - shift.ds === 1) parts.push(TX.shift.incl);
@@ -1543,7 +1611,8 @@ function describeShift(shift) {
  *
  * A selection can carry several codings, a comment and note references:
  *   - each coding        -> a row in `codings` (comment becomes its memo)
- *   - comment, no coding -> a passage memo
+ *   - comment, no coding -> a passage memo (unless it only repeats one of
+ *                           the notes, see model/comment-repeats-note.js)
  *   - each <NoteRef>     -> a passage memo
  * Codings on unknown codes are counted in B.nocode.
  *
@@ -1563,7 +1632,7 @@ function addSelection(B, sel, p, sourceId) {
     B.codingRows.push({ id: B.codingRows.length + 1, source_id: sourceId, code_id: cid, start: p[0], end: p[1], memo: sel.comment || "", paraphrase: "", generalization: "" });
     B.srcRows[sourceId - 1].codings++;
   });
-  if (!sel.codes.length && sel.comment) {
+  if (!sel.codes.length && sel.comment && !commentRepeatsNote(B, sel)) {
     addMemoRow(B, { text_: sel.comment, created_at: sel.created || B.t, kind: "passage", source_id: sourceId, start: p[0], end: p[1], updated_at: sel.created || B.t });
   }
   sel.notes.forEach((g) => addNoteMemo(B, g, "passage", { source_id: sourceId, start: p[0], end: p[1] }));
@@ -1576,7 +1645,8 @@ function addSelection(B, sel, p, sourceId) {
  *
  * Creates the `sources` row (text normalised by text/convert-text.js,
  * metadata as JSON in meta_json, like jellyqda's own importer), then the
- * codings/memos of its selections and its document memos.
+ * codings/memos of its selections and its document memos. Notes with their
+ * own position (QualCoder annotations) become passage memos.
  * Duplicate document names get " (2)", " (3)", …
  *
  * Extra fields on the row that are not columns (chars, codings) are only
@@ -1586,7 +1656,16 @@ function addSelection(B, sel, p, sourceId) {
  * @param {object} s  source from refi/read-text-source.js
  */
 async function addSource(B, s) {
-  const cv = convertText(s.text, s.sels);
+  // Notes referenced by the document that carry exactly one position of
+  // their own (QualCoder annotations) become passage memos: they are added
+  // as extra selections so their positions are converted like all others.
+  const anchored = s.notes.filter((g) => { const n = B.P.noteByGuid.get(g); return n && n.sels.length === 1 && !n.anchored; });
+  anchored.forEach((g) => { B.P.noteByGuid.get(g).anchored = true; });
+  const sels = s.sels.concat(anchored.map((g) => {
+    const n = B.P.noteByGuid.get(g);
+    return { s: n.sels[0].s, e: n.sels[0].e, name: "", comment: "", created: n.created, codes: [], notes: [g] };
+  }));
+  const cv = convertText(s.text, sels);
   B.check.checked += cv.shift.checked;
   B.check.ok += cv.shift.ok;
   const shifted = describeShift(cv.shift);
@@ -1606,11 +1685,11 @@ async function addSource(B, s) {
   B.srcRows.push({ id, name, format: s.format, frozen_text: cv.text, meta_json: JSON.stringify(meta), chars: cv.len, codings: 0 });
 
   let outside = 0;
-  s.sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
   if (outside) B.notes.push(TX.w.outside(name, outside));
 
   if (s.desc) addMemoRow(B, { text_: s.desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
-  s.notes.forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
+  s.notes.filter((g) => !anchored.includes(g)).forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
 }
 
 // ---- src/js/model/output-file-name.js
@@ -1701,6 +1780,11 @@ async function buildModel(P, fileName) {
       addMemoRow(B, { text_: n.text, created_at: n.created || B.t, kind: "project", title: n.name, updated_at: n.created || B.t });
     }
   }
+
+  // selections inside notes that did not become passage memos are lost
+  let noteSels = 0;
+  for (const [, n] of P.noteByGuid) if (!n.anchored) noteSels += n.sels.length;
+  if (noteSels) B.notes.push(TX.w.notesel(noteSels));
 
   B.outName = outputFileName(P.projName);
   const events = buildEvents(B);

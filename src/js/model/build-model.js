@@ -43,6 +43,11 @@ async function buildModel(P, fileName) {
     }
   }
 
+  // selections inside notes that did not become passage memos are lost
+  let noteSels = 0;
+  for (const [, n] of P.noteByGuid) if (!n.anchored) noteSels += n.sels.length;
+  if (noteSels) B.notes.push(TX.w.notesel(noteSels));
+
   B.outName = outputFileName(P.projName);
   const events = buildEvents(B);
   return {

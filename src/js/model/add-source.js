@@ -3,7 +3,8 @@
  *
  * Creates the `sources` row (text normalised by text/convert-text.js,
  * metadata as JSON in meta_json, like jellyqda's own importer), then the
- * codings/memos of its selections and its document memos.
+ * codings/memos of its selections and its document memos. Notes with their
+ * own position (QualCoder annotations) become passage memos.
  * Duplicate document names get " (2)", " (3)", …
  *
  * Extra fields on the row that are not columns (chars, codings) are only
@@ -13,7 +14,16 @@
  * @param {object} s  source from refi/read-text-source.js
  */
 async function addSource(B, s) {
-  const cv = convertText(s.text, s.sels);
+  // Notes referenced by the document that carry exactly one position of
+  // their own (QualCoder annotations) become passage memos: they are added
+  // as extra selections so their positions are converted like all others.
+  const anchored = s.notes.filter((g) => { const n = B.P.noteByGuid.get(g); return n && n.sels.length === 1 && !n.anchored; });
+  anchored.forEach((g) => { B.P.noteByGuid.get(g).anchored = true; });
+  const sels = s.sels.concat(anchored.map((g) => {
+    const n = B.P.noteByGuid.get(g);
+    return { s: n.sels[0].s, e: n.sels[0].e, name: "", comment: "", created: n.created, codes: [], notes: [g] };
+  }));
+  const cv = convertText(s.text, sels);
   B.check.checked += cv.shift.checked;
   B.check.ok += cv.shift.ok;
   const shifted = describeShift(cv.shift);
@@ -33,9 +43,9 @@ async function addSource(B, s) {
   B.srcRows.push({ id, name, format: s.format, frozen_text: cv.text, meta_json: JSON.stringify(meta), chars: cv.len, codings: 0 });
 
   let outside = 0;
-  s.sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
   if (outside) B.notes.push(TX.w.outside(name, outside));
 
   if (s.desc) addMemoRow(B, { text_: s.desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
-  s.notes.forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
+  s.notes.filter((g) => !anchored.includes(g)).forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
 }

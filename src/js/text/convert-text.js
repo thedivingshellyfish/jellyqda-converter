@@ -6,7 +6,8 @@
  * inclusive. REFI-QDA positions are code points, 0-based, end exclusive.
  *
  * Steps:
- *   1. detect the exporter's counting (text/detect-shift.js)
+ *   1. detect the exporter's counting (text/detect-counting.js: with or
+ *      without CR, text/detect-shift.js: off-by-one variants)
  *   2. CRLF / CR -> LF while recording an old -> new position map
  *   3. NFC-normalise piece by piece between all selection boundaries, so
  *      that a boundary never ends up inside a merged character
@@ -19,8 +20,7 @@
  *   the selection is empty / outside the text after conversion.
  */
 function convertText(raw, sels) {
-  const cps = Array.from(raw);
-  const shift = detectShift(cps, sels);
+  const { cps, shift } = detectCounting(raw, sels);
 
   // 2. line breaks; map[i] = index in `out` of input code point i
   const map = new Int32Array(cps.length + 1), out = [];

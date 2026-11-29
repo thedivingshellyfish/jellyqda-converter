@@ -3,7 +3,8 @@
  *
  * A selection can carry several codings, a comment and note references:
  *   - each coding        -> a row in `codings` (comment becomes its memo)
- *   - comment, no coding -> a passage memo
+ *   - comment, no coding -> a passage memo (unless it only repeats one of
+ *                           the notes, see model/comment-repeats-note.js)
  *   - each <NoteRef>     -> a passage memo
  * Codings on unknown codes are counted in B.nocode.
  *
@@ -23,7 +24,7 @@ function addSelection(B, sel, p, sourceId) {
     B.codingRows.push({ id: B.codingRows.length + 1, source_id: sourceId, code_id: cid, start: p[0], end: p[1], memo: sel.comment || "", paraphrase: "", generalization: "" });
     B.srcRows[sourceId - 1].codings++;
   });
-  if (!sel.codes.length && sel.comment) {
+  if (!sel.codes.length && sel.comment && !commentRepeatsNote(B, sel)) {
     addMemoRow(B, { text_: sel.comment, created_at: sel.created || B.t, kind: "passage", source_id: sourceId, start: p[0], end: p[1], updated_at: sel.created || B.t });
   }
   sel.notes.forEach((g) => addNoteMemo(B, g, "passage", { source_id: sourceId, start: p[0], end: p[1] }));

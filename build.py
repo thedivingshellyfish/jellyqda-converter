@@ -59,6 +59,7 @@ JS_FILES = [
     "text/score-shift.js",
     "text/count-exact-matches.js",
     "text/detect-shift.js",
+    "text/detect-counting.js",
     "text/clamp.js",
     "text/convert-text.js",
     # step 2: P -> jellyqda table rows (M)
@@ -69,6 +70,7 @@ JS_FILES = [
     "model/build-code-rows.js",
     "model/add-memo-row.js",
     "model/add-note-memo.js",
+    "model/comment-repeats-note.js",
     "model/describe-shift.js",
     "model/add-selection.js",
     "model/add-source.js",
