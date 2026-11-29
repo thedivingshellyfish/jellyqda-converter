@@ -14,5 +14,5 @@ function init() {
   bindFileInput();
   $("save").onclick = saveFile;
   $("reset").onclick = resetView;
-  $("rcode").textContent = rSnippet("projekt.jellyqda");
+  $("rcode").textContent = rSnippet(TX.defaultName + ".jellyqda");
 }

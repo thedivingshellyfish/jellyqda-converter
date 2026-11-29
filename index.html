@@ -513,6 +513,7 @@ const TEXTS_DE = {
   nextTips: ["Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
   resetBtn: "Andere Datei umwandeln",
   w: {
+      transel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im Transkript (Zeitmarken-Bereiche) – noch nicht übertragbar.",
     notzip: "Das ist keine gültige .qdpx-Datei (kein ZIP-Archiv).", zip64: "Sehr große ZIP-Archive (ZIP64) werden noch nicht unterstützt.", noqde: "Im Archiv fehlt die Projektbeschreibung project.qde.",
     xml: "Die XML-Datei ist fehlerhaft und kann nicht gelesen werden.", method: "Unbekannte Komprimierung im ZIP-Archiv.", nodecomp: "Dein Browser kann keine ZIP-Dateien entpacken. Bitte einen aktuellen Chrome, Edge, Firefox oder Safari verwenden.",
     wrongtype: "Bitte eine .qdpx- oder .qdc-Datei wählen.",
@@ -525,6 +526,8 @@ const TEXTS_DE = {
     notesel: (k) => k + " Markierung(en) innerhalb von Memos übersprungen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
     enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
   },
+  shift: { from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
+  unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
   vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
   noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Hell/Dunkel umschalten"
 };
@@ -564,6 +567,7 @@ const TEXTS_EN = {
   nextTips: ["Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
   resetBtn: "Convert another file",
   w: {
+      transel: (n, k) => "“" + n + "”: " + k + " marking(s) in the transcript (time ranges) – can’t be carried over yet.",
     notzip: "This is not a valid .qdpx file (not a ZIP archive).", zip64: "Very large ZIP archives (ZIP64) are not supported yet.", noqde: "The archive has no project description project.qde.",
     xml: "The XML file is broken and can’t be read.", method: "Unknown compression in the ZIP archive.", nodecomp: "Your browser can’t unpack ZIP files. Please use a current Chrome, Edge, Firefox or Safari.",
     wrongtype: "Please choose a .qdpx or .qdc file.",
@@ -576,6 +580,8 @@ const TEXTS_EN = {
     notesel: (k) => k + " marking(s) inside memos skipped.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
     enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
   },
+  shift: { from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
+  unexpected: "Unexpected error: ", defaultName: "project",
   vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
   noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Switch light/dark"
 };
@@ -973,7 +979,8 @@ function readVariableValues(el, varByGuid) {
  * `outer` the description, memos and variables (for a TextSource both are
  * the same element).
  *
- * Selection positions are kept as in the file (REFI-QDA: code points,
+ * Only <PlainTextSelection>s are converted (see the note on transcripts
+ * below). Selection positions are kept as in the file (REFI-QDA: code points,
  * 0-based, end exclusive); text/convert-text.js translates them later.
  *
  * @param {object} ctx  shared reader state: { zip, notes, varByGuid,
@@ -991,6 +998,12 @@ async function readTextSource(ctx, el, name, guid, format, outer) {
   if (text == null && kid(el, "PlainTextContent")) text = kid(el, "PlainTextContent").textContent;
   if (text == null) { ctx.notes.push(TX.w.notext(name)); return; }
   if (text.charCodeAt(0) === 0xfeff) { text = text.slice(1); ctx.notes.push(TX.w.bom); }
+
+  // Codings in audio/video transcripts are <TranscriptSelection>s that point
+  // to time sync points instead of character positions – not converted yet,
+  // but reported instead of being dropped silently.
+  const transSel = kids(el, "TranscriptSelection").length;
+  if (transSel) ctx.notes.push(TX.w.transel(name, transSel));
 
   const sels = kids(el, "PlainTextSelection").map((s) => ({
     s: +attr(s, "startPosition"),
@@ -1207,6 +1220,26 @@ function scoreShift(cps, tests, ds, de) {
   }, 0);
 }
 
+// ---- src/js/text/count-exact-matches.js
+/**
+ * text/count-exact-matches.js – how many selections match their excerpt
+ * exactly (after squash()) with a given offset.
+ *
+ * scoreShift() tolerates ±2 characters, so it can't tell "end exclusive"
+ * from "end inclusive". This strict count is used by detectShift() to
+ * decide the end offset once the start offset is known.
+ *
+ * @param {string[]} cps   source text as code points
+ * @param {object[]} tests selections with an excerpt (`name`)
+ * @param {number} ds      offset added to every start position
+ * @param {number} de      offset added to every end position
+ * @returns {number}
+ */
+function countExactMatches(cps, tests, ds, de) {
+  return tests.reduce((a, s) =>
+    a + (squash(cps.slice(Math.max(0, s.s + ds), Math.max(0, s.e + de)).join("")) === squash(s.name) ? 1 : 0), 0);
+}
+
 // ---- src/js/text/detect-shift.js
 /**
  * text/detect-shift.js – find out how the exporter counted positions.
@@ -1214,30 +1247,49 @@ function scoreShift(cps, tests, ds, de) {
  * REFI-QDA says: code points, 0-based, end exclusive. Not every exporter
  * follows that exactly. MAXQDA stores the marked text of each selection
  * (attribute `name`), so we try a few typical off-by-one variants on up to
- * 400 selections and keep the one that matches clearly better.
+ * 400 selections.
  *
- * Candidates [ds, de] (offsets for start / end):
+ * Candidates [ds, de] (offsets added to start / end):
  *   [0, 0]   as specified          [0, 1]   end inclusive
  *   [-1, 0]  1-based, end incl.    [-1, -1] 1-based, end exclusive
  *   [1, 1]   shifted by one to the left
- * A candidate only wins if it beats the best so far by 50 % and matches at
- * least 30 % of the tests – otherwise the specified counting is kept.
+ *
+ * Two passes:
+ *   1. start offset – tolerant score (text/score-shift.js). A candidate
+ *      only wins if it beats the best so far by 50 % and matches at least
+ *      30 % of the tests, otherwise the specified counting is kept.
+ *   2. end offset – the tolerant score accepts ±1 character at the end, so
+ *      among the candidates with the chosen start offset the one with the
+ *      most *exact* matches (text/count-exact-matches.js) is taken, again
+ *      only if it is clearly better (same 50 % / 30 % rule).
  *
  * @param {string[]} cps   source text as code points
  * @param {object[]} sels  selections from refi/read-text-source.js
  * @returns {{ds: number, de: number, checked: number, ok: number}}
- *   chosen offsets, number of tested and of matching selections
+ *   chosen offsets, number of tested and of (tolerantly) matching selections
  */
 function detectShift(cps, sels) {
   const tests = sels.filter((s) => s.name && squash(s.name).length >= 4).slice(0, 400);
   if (!tests.length) return { ds: 0, de: 0, checked: 0, ok: 0 };
   const H = [[0, 0], [0, 1], [-1, 0], [-1, -1], [1, 1]];
+  const clearlyBetter = (v, than) => v > than * 1.5 && v > tests.length * 0.3;
+
+  // 1. start offset
   let best = H[0], bs = scoreShift(cps, tests, 0, 0);
   for (const h of H.slice(1)) {
     const v = scoreShift(cps, tests, h[0], h[1]);
-    if (v > bs * 1.5 && v > tests.length * 0.3) { best = h; bs = v; }
+    if (clearlyBetter(v, bs)) { best = h; bs = v; }
   }
-  return { ds: best[0], de: best[1], checked: tests.length, ok: bs };
+
+  // 2. end offset, same start offset
+  let be = countExactMatches(cps, tests, best[0], best[1]);
+  for (const h of H) {
+    if (h[0] !== best[0] || h === best) continue;
+    const v = countExactMatches(cps, tests, h[0], h[1]);
+    if (clearlyBetter(v, be)) { best = h; be = v; }
+  }
+
+  return { ds: best[0], de: best[1], checked: tests.length, ok: scoreShift(cps, tests, best[0], best[1]) };
 }
 
 // ---- src/js/text/clamp.js
@@ -1471,14 +1523,18 @@ function addNoteMemo(B, ref, kind, extra) {
  *
  * Inserted into TX.checkShift ("positions were counted … and have been
  * adjusted"). See text/detect-shift.js for the candidates.
+ * The exporter's end was inclusive exactly when de − ds = 1.
  *
  * @param {{ds: number, de: number}} shift
  * @returns {string|null} null if the positions were as specified
  */
 function describeShift(shift) {
   if (!shift.ds && !shift.de) return null;
-  return (shift.ds === -1 ? (LANG === "de" ? "ab 1" : "from 1") : "")
-    + (shift.de === 1 ? (LANG === "de" ? " mit eingeschlossenem Ende" : " with inclusive end") : "");
+  const parts = [];
+  if (shift.ds === -1) parts.push(TX.shift.from1);
+  if (shift.ds === 1) parts.push(TX.shift.by1);
+  if (shift.de - shift.ds === 1) parts.push(TX.shift.incl);
+  return parts.join(TX.shift.and);
 }
 
 // ---- src/js/model/add-selection.js
@@ -1562,13 +1618,13 @@ async function addSource(B, s) {
  * model/output-file-name.js – default name of the .jellyqda file.
  *
  * Project name with characters that are invalid in file names (Windows)
- * replaced by "-".
+ * replaced by "-"; TX.defaultName if the project has no name.
  *
  * @param {string} projName
  * @returns {string} e.g. "My project.jellyqda"
  */
 function outputFileName(projName) {
-  return (projName || "projekt").replace(/[\\/:*?"<>|]+/g, "-").trim() + ".jellyqda";
+  return (projName || TX.defaultName).replace(/[\\/:*?"<>|]+/g, "-").trim() + ".jellyqda";
 }
 
 // ---- src/js/model/build-events.js
@@ -2110,12 +2166,34 @@ function treeHtml(rows, codingRows) {
   return '<ul class="tree">' + rec(0, 0) + "</ul>";
 }
 
+// ---- src/js/ui/pick-sample.js
+/**
+ * ui/pick-sample.js – k different random elements of a list.
+ *
+ * Partial Fisher–Yates shuffle on a copy, so no element is shown twice.
+ * Returns the whole list (in original order) if it has at most k elements.
+ *
+ * @param {Array} list
+ * @param {number} k
+ * @returns {Array}
+ */
+function pickSample(list, k) {
+  if (list.length <= k) return list;
+  const a = list.slice();
+  for (let i = 0; i < k; i++) {
+    const j = i + Math.floor(Math.random() * (a.length - i));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, k);
+}
+
 // ---- src/js/ui/sample-html.js
 /**
  * ui/sample-html.js – random sample of codings with their marked text.
  *
  * Lets the user check by eye that positions were carried over correctly.
- * Shows all codings if there are at most 5, otherwise 5 random ones.
+ * Shows all codings if there are at most 5, otherwise 5 different random
+ * ones (ui/pick-sample.js).
  * Excerpts are cut to 280 characters.
  *
  * @param {object} M  model
@@ -2124,7 +2202,7 @@ function treeHtml(rows, codingRows) {
 function sampleHtml(M) {
   const C = M.codingRows;
   if (!C.length) return "";
-  const pick = C.length <= 5 ? C : Array.from({ length: 5 }, () => C[Math.floor(Math.random() * C.length)]);
+  const pick = pickSample(C, 5);
   return pick.map((c) => {
     const s = M.srcRows[c.source_id - 1], t = cpSlice(s.frozen_text, c.start, c.end);
     return '<div class="smp"><div class="sh"><span class="dot" style="background:' + M.codeRows[c.code_id - 1].color + '"></span><b>' + esc(codePath(M.codeRows, c.code_id)) + "</b><small>"
@@ -2243,7 +2321,7 @@ async function handleFile(file) {
     render();
   } catch (e) {
     console.error(e);
-    $("err").textContent = e.user ? e.message : (LANG === "de" ? "Unerwarteter Fehler: " : "Unexpected error: ") + e.message;
+    $("err").textContent = e.user ? e.message : TX.unexpected + e.message;
     $("err").hidden = false;
   } finally {
     $("busy").hidden = true;
@@ -2381,7 +2459,7 @@ function init() {
   bindFileInput();
   $("save").onclick = saveFile;
   $("reset").onclick = resetView;
-  $("rcode").textContent = rSnippet("projekt.jellyqda");
+  $("rcode").textContent = rSnippet(TX.defaultName + ".jellyqda");
 }
 
 // ---- src/js/main.js

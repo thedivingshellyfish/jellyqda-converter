@@ -32,6 +32,7 @@ const TEXTS_EN = {
   nextTips: ["Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
   resetBtn: "Convert another file",
   w: {
+      transel: (n, k) => "“" + n + "”: " + k + " marking(s) in the transcript (time ranges) – can’t be carried over yet.",
     notzip: "This is not a valid .qdpx file (not a ZIP archive).", zip64: "Very large ZIP archives (ZIP64) are not supported yet.", noqde: "The archive has no project description project.qde.",
     xml: "The XML file is broken and can’t be read.", method: "Unknown compression in the ZIP archive.", nodecomp: "Your browser can’t unpack ZIP files. Please use a current Chrome, Edge, Firefox or Safari.",
     wrongtype: "Please choose a .qdpx or .qdc file.",
@@ -44,6 +45,8 @@ const TEXTS_EN = {
     notesel: (k) => k + " marking(s) inside memos skipped.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
     enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
   },
+  shift: { from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
+  unexpected: "Unexpected error: ", defaultName: "project",
   vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
   noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Switch light/dark"
 };

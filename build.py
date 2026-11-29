@@ -57,6 +57,7 @@ JS_FILES = [
     # text normalisation and position conversion
     "text/squash.js",
     "text/score-shift.js",
+    "text/count-exact-matches.js",
     "text/detect-shift.js",
     "text/clamp.js",
     "text/convert-text.js",
@@ -94,6 +95,7 @@ JS_FILES = [
     "ui/cp-slice.js",
     "ui/code-path.js",
     "ui/tree-html.js",
+    "ui/pick-sample.js",
     "ui/sample-html.js",
     "ui/kpis-html.js",
     "ui/check-html.js",

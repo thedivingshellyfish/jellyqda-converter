@@ -18,7 +18,7 @@ async function handleFile(file) {
     render();
   } catch (e) {
     console.error(e);
-    $("err").textContent = e.user ? e.message : (LANG === "de" ? "Unerwarteter Fehler: " : "Unexpected error: ") + e.message;
+    $("err").textContent = e.user ? e.message : TX.unexpected + e.message;
     $("err").hidden = false;
   } finally {
     $("busy").hidden = true;

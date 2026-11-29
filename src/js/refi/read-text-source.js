@@ -6,7 +6,8 @@
  * `outer` the description, memos and variables (for a TextSource both are
  * the same element).
  *
- * Selection positions are kept as in the file (REFI-QDA: code points,
+ * Only <PlainTextSelection>s are converted (see the note on transcripts
+ * below). Selection positions are kept as in the file (REFI-QDA: code points,
  * 0-based, end exclusive); text/convert-text.js translates them later.
  *
  * @param {object} ctx  shared reader state: { zip, notes, varByGuid,
@@ -24,6 +25,12 @@ async function readTextSource(ctx, el, name, guid, format, outer) {
   if (text == null && kid(el, "PlainTextContent")) text = kid(el, "PlainTextContent").textContent;
   if (text == null) { ctx.notes.push(TX.w.notext(name)); return; }
   if (text.charCodeAt(0) === 0xfeff) { text = text.slice(1); ctx.notes.push(TX.w.bom); }
+
+  // Codings in audio/video transcripts are <TranscriptSelection>s that point
+  // to time sync points instead of character positions – not converted yet,
+  // but reported instead of being dropped silently.
+  const transSel = kids(el, "TranscriptSelection").length;
+  if (transSel) ctx.notes.push(TX.w.transel(name, transSel));
 
   const sels = kids(el, "PlainTextSelection").map((s) => ({
     s: +attr(s, "startPosition"),
