@@ -9,7 +9,8 @@
  * @returns {Document}
  */
 function parseXml(s) {
-  const d = new DOMParser().parseFromString(s.replace(/^/, ""), "application/xml");
+  // the BOM is written as an escape: an invisible character in the source is easily lost
+  const d = new DOMParser().parseFromString(s.replace(/^\uFEFF/, ""), "application/xml");
   if (d.getElementsByTagName("parsererror").length) throw fail(TX.w.xml);
   return d;
 }
