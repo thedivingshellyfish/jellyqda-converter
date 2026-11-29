@@ -16,8 +16,11 @@
 #   - anchor / coding rule: exported into the code description
 #   - paraphrase / generalisation: exported into the coding comment
 #   - memo titles: the export names untitled memos by their kind
-#   - cases: become document variables ("Fall"/"Case")
+#   - case member ids and order (cases are compared by name)
 #   - the export's project description becomes an extra project memo
+#   - copies of memos in descriptions (jellyqda >= 0.10.1 writes them for
+#     QualCoder): the converter must drop them, so the counts per kind
+#     stay the same
 #
 # Variants that went through another program additionally lose what that
 # program drops; those checks are listed in KNOWN_LOSSES and reported as
@@ -30,6 +33,7 @@ suppressPackageStartupMessages(library(jellyqda))
 args <- commandArgs(trailingOnly = TRUE)
 wd <- normalizePath(args[1])
 
+`%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a[1])) b else a
 q <- function(db, sql) DBI::dbGetQuery(db, sql)
 trim <- function(x) gsub("\\s+", " ", trimws(ifelse(is.na(x), "", x)))
 
@@ -56,8 +60,18 @@ read_project <- function(file) {
   memos$doc <- ifelse(is.na(memos$source_id), "", sname[as.character(memos$source_id)])
   memos$code <- ifelse(is.na(memos$code_id), "", cp[as.character(memos$code_id)])
   vars <- lapply(src$meta_json, function(j) unlist(jsonlite::fromJSON(j)$variables))
+  # cases (jellyqda >= 0.10): name, description, variables, members as
+  # "doc" (whole document) or "doc | marked text" (passage)
+  cases <- if ("cases" %in% DBI::dbListTables(db)) q(db, "SELECT id, name, description, meta_json FROM cases") else data.frame(id = integer(), name = character(), description = character(), meta_json = character())
+  mem <- if ("case_members" %in% DBI::dbListTables(db)) q(db, "SELECT case_id, source_id, start, end FROM case_members") else data.frame(case_id = integer(), source_id = integer(), start = integer(), end = integer())
+  cases$vars <- vapply(cases$meta_json, function(j) { v <- unlist(jsonlite::fromJSON(j)$variables); if (length(v)) paste(sort(paste0(names(v), "=", v)), collapse = ", ") else "" }, "")
+  cases$members <- vapply(cases$id, function(i) {
+    m <- mem[mem$case_id == i, , drop = FALSE]
+    paste(sort(ifelse(is.na(m$start), sname[as.character(m$source_id)],
+                      paste(sname[as.character(m$source_id)], substr(ftext[as.character(m$source_id)], m$start, m$end), sep = " | "))), collapse = " ; ")
+  }, "")
   names(vars) <- src$name
-  list(src = src, codes = codes, cp = cp, cods = cods, memos = memos, vars = vars)
+  list(src = src, codes = codes, cp = cp, cods = cods, memos = memos, vars = vars, cases = cases)
 }
 
 key_cod <- function(d) paste(d$doc, d$code, d$start, d$end, sep = " | ")
@@ -68,11 +82,14 @@ contains_all <- function(hay, needles) all(vapply(needles[nzchar(needles)], func
 # exported project.qde, not a converter issue):
 qualcoder_losses <- c(
   "codes: colours" = "QualCoder maps colours to its own palette",
-  "memos: document/code/project memos present" = "QualCoder reads a <NoteRef> in a TextSource as annotation; document, code and project notes are not exported again",
+  "memos: document/code/project memos present" = "QualCoder keeps one memo per document, code and project: code memos come back inside the code description, several project memos as one (their content is checked by 'memos: content arrived')",
   "memos: same number per kind" = "see document/code/project memos",
-  "cases: members marked with case variable" = "QualCoder exports cases without <SourceRef>"
+  "cases: members (documents and passages with the same text)" = "QualCoder exports text documents of a case without <SourceRef> (only files with positions 0..0, i.e. pictures/audio) and case passages not at all"
 )
 KNOWN_LOSSES <- list(qualcoder = qualcoder_losses, qualcoder_maxqda_endings = qualcoder_losses)
+# QualCoder -> jellyqda (content created in QualCoder, checked at the end)
+KNOWN_LOSSES$qualcoder_native <- c("case: whole document carried over" = "QualCoder does not export which text documents belong to a case",
+  "2nd annotation of a document -> passage memo at the same text" = "QualCoder links only the first annotation of each document")
 
 results <- list()
 add <- function(variant, check, ok, detail = "") {
@@ -95,6 +112,7 @@ O <- read_project(file.path(wd, "original.jellyqda"))
 
 for (f in sort(list.files(file.path(wd, "converted"), "\\.jellyqda$", full.names = TRUE))) {
   v <- sub("\\.jellyqda$", "", basename(f))
+  if (v == "qualcoder_native") next     # own checks below: QualCoder -> jellyqda
   work <- tempfile(fileext = ".jellyqda"); file.copy(f, work)
 
   # 0. jellyqda opens the file and its API works on it
@@ -155,6 +173,17 @@ for (f in sort(list.files(file.path(wd, "converted"), "\\.jellyqda$", full.names
   rest <- O$memos$kind != "passage"
   mo <- key_memo(O$memos[rest, ]); mc <- key_memo(C$memos)
   add(v, "memos: document/code/project memos present", all(mo %in% mc), paste(setdiff(mo, mc), collapse = "; "))
+  # the content arrived somewhere sensible, even if merged: a memo of the
+  # same kind and attachment contains the text, or -- programs with one memo
+  # field per code (QualCoder) -- the code's description does
+  cdesc <- setNames(C$codes$description, C$cp[as.character(C$codes$id)])
+  arrived <- vapply(which(rest), function(i) {
+    m <- O$memos[i, ]; tx <- trim(m$text_)
+    same <- C$memos$kind == m$kind & C$memos$doc == m$doc & C$memos$code == m$code
+    any(vapply(C$memos$text_[same], function(t) grepl(tx, trim(t), fixed = TRUE), TRUE)) ||
+      (m$kind == "code" && grepl(tx, trim(cdesc[m$code] %||% ""), fixed = TRUE))
+  }, TRUE)
+  add(v, "memos: content arrived (possibly merged)", all(arrived), paste(key_memo(O$memos[which(rest)[!arrived], ]), collapse = "; "))
   # per kind the same number of memos; "project" may have one more (the
   # export's project description)
   no <- table(factor(O$memos$kind, c("project", "document", "code", "passage")))
@@ -169,8 +198,55 @@ for (f in sort(list.files(file.path(wd, "converted"), "\\.jellyqda$", full.names
     if (length(k)) paste0(n, ": ", paste(k, collapse = ","))
   }))
   add(v, "variables: document variables kept", !length(var_bad), paste(var_bad, collapse = "; "))
-  cases <- vapply(C$vars, function(x) "Person 1" %in% x, TRUE)
-  add(v, "cases: members marked with case variable", sum(cases) == 2, paste(names(cases)[cases], collapse = ", "))
+  # 6. cases: real jellyqda cases with description, variables and members
+  ck <- function(d) paste(d$name, trim(d$description), d$vars, sep = " | ")
+  add(v, "cases: names, descriptions, variables", setequal(ck(O$cases), ck(C$cases)),
+      paste(c(setdiff(ck(O$cases), ck(C$cases)), setdiff(ck(C$cases), ck(O$cases))), collapse = "; "))
+  mk <- function(d) paste(d$name, d$members, sep = " :: ")
+  add(v, "cases: members (documents and passages with the same text)", setequal(mk(O$cases), mk(C$cases)),
+      paste(setdiff(mk(O$cases), mk(C$cases)), collapse = "; "))
+}
+
+# QualCoder -> jellyqda: content created in QualCoder (qualcoder_roundtrip.py
+# step 4) must arrive -- or, where QualCoder does not export it, the
+# converter must say so (converted/qualcoder_native.json = its warnings)
+nf <- file.path(wd, "converted", "qualcoder_native.jellyqda")
+ef <- file.path(wd, "variants", "qualcoder_native_expect.json")
+if (file.exists(nf) && file.exists(ef)) {
+  v <- "qualcoder_native"; E <- jsonlite::fromJSON(ef)
+  N <- read_project(nf)
+  warns <- jsonlite::fromJSON(file.path(wd, "converted", "qualcoder_native.json"))$notes
+  has <- function(kind, text, doc = NULL, code = NULL) {
+    m <- N$memos[N$memos$kind == kind, , drop = FALSE]
+    if (!is.null(doc)) m <- m[m$doc == doc, , drop = FALSE]
+    if (!is.null(code)) m <- m[m$code == code, , drop = FALSE]
+    any(grepl(text, m$text_, fixed = TRUE))
+  }
+  add(v, "file memo -> document memo", has("document", E$file_memo$text, doc = E$file_memo$doc))
+  cdesc <- N$codes$description[N$cp[as.character(N$codes$id)] == E$code_memo$code]
+  add(v, "code memo -> code description", any(grepl(E$code_memo$text, cdesc, fixed = TRUE)))
+  add(v, "project memo -> project memo", has("project", E$project_memo$text))
+  add(v, "journal entry -> project memo", has("project", E$journal$text))
+  a <- E$annotation; pm <- N$memos[N$memos$kind == "passage" & N$memos$doc == a$doc, , drop = FALSE]
+  ftxt <- N$src$frozen_text[N$src$name == a$doc]
+  ok_ann <- any(vapply(seq_len(nrow(pm)), function(i)
+    grepl(a$text, pm$text_[i], fixed = TRUE) && identical(substr(ftxt, pm$start[i], pm$end[i]), a$excerpt), TRUE))
+  add(v, "annotation -> passage memo at the same text", ok_ann)
+  # QualCoder links only the first annotation of a document (<NoteRef> loop
+  # with break); the second must at least keep its text and position
+  b <- E$annotation2
+  add(v, "2nd annotation of a document -> text kept", any(grepl(b$text, N$memos$text_, fixed = TRUE)))
+  add(v, "2nd annotation of a document -> passage memo at the same text",
+      any(N$memos$kind == "passage" & vapply(N$memos$text_, function(t) grepl(b$text, t, fixed = TRUE), TRUE)),
+      "QualCoder exports it without a link to its document")
+  add(v, "2nd annotation: converter reports it", any(grepl("QualCoder", warns, fixed = TRUE) & grepl("1 ", warns, fixed = TRUE)))
+  # cases: the case itself arrives (name + memo); its documents don't, as
+  # QualCoder does not export them -- the converter must say so by name
+  nc <- N$cases[N$cases$name == E$case$name, , drop = FALSE]
+  add(v, "case: created with its memo", nrow(nc) == 1 && grepl(E$case$memo, nc$description, fixed = TRUE))
+  add(v, "case: missing documents reported by name", any(grepl(E$case$name, warns, fixed = TRUE) & grepl("QualCoder", paste(warns, collapse = " "), fixed = TRUE)))
+  add(v, "case: whole document carried over", nrow(nc) == 1 && grepl(E$case$doc, nc$members, fixed = TRUE),
+      "QualCoder writes <SourceRef> only for files with positions 0..0 (pictures, audio)")
 }
 
 R <- do.call(rbind, results)

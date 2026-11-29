@@ -33,6 +33,7 @@ async function readTextSource(ctx, el, name, guid, format, outer) {
   if (transSel) ctx.notes.push(TX.w.transel(name, transSel));
 
   const sels = kids(el, "PlainTextSelection").map((s) => ({
+    guid: attr(s, "guid"),                // target of a case's <SelectionRef>
     s: +attr(s, "startPosition"),
     e: +attr(s, "endPosition"),
     name: attr(s, "name") || "",          // MAXQDA stores the marked text here

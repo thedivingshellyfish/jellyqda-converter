@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="MAXQDA-, ATLAS.ti- oder NVivo-Projekte (REFI-QDA, .qdpx) in eine jellyqda-Projektdatei umwandeln – komplett im Browser, ohne Upload.">
+<meta name="description" content="Projekte aus QDA-Software (REFI-QDA, .qdpx – z. B. QualCoder, MAXQDA, ATLAS.ti, NVivo) in eine jellyqda-Projektdatei umwandeln – komplett im Browser, ohne Upload.">
 <title>jellyqda Converter</title>
 <link rel="icon" href="../jellyqda-logo.svg" type="image/svg+xml">
 <style>
@@ -451,7 +451,8 @@ body { padding-bottom: 24px; }
   <div class="notice" role="note"><span style="font-size:20px">🔒</span><div class="t"><b data-t="privT"></b><span data-t="privD"></span></div></div>
 
   <section class="panel step"><div class="sn">1</div><div>
-    <h3 data-t="s1"></h3><p data-t="s1d"></p><p class="small muted" data-t="s1x"></p>
+    <h3 data-t="s1"></h3><p data-t="s1d"></p><!-- what is tested and what is not (TX.s1x) – honest, visible, not small print -->
+    <div class="box jq" role="note"><span>🧪</span><div data-t="s1x"></div></div>
   </div></section>
 
   <section class="panel step"><div class="sn">2</div><div style="flex:1;min-width:0">
@@ -479,7 +480,7 @@ body { padding-bottom: 24px; }
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 /* ============================================================
-   jellyqda Converter – REFI-QDA (.qdpx / .qdc, e.g. from MAXQDA) -> .jellyqda
+   jellyqda Converter – REFI-QDA (.qdpx / .qdc from QDA software) -> .jellyqda
    Runs entirely in the browser: reads the ZIP (DecompressionStream) and the
    XML (DOMParser) and writes the SQLite file itself. No libraries, no upload,
    no cookies.
@@ -515,15 +516,16 @@ const LANG = document.documentElement.lang === "de" ? "de" : "en";
  * Keep the set of keys identical to texts-en.js.
  */
 const TEXTS_DE = {
-  title: "jellyqda Converter", tagline: "MAXQDA & Co. → jellyqda, direkt im Browser",
+  title: "jellyqda Converter", tagline: "QDA-Projekte (REFI-QDA) → jellyqda, direkt im Browser",
   other: { href: "../", label: "EN", title: "English version" }, home: "https://thedivingshellyfish.github.io/jellyqda/de/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/de/",
   privT: "Deine Daten bleiben auf deinem Rechner.",
   privD: "Die Umwandlung passiert vollständig in diesem Browser-Tab. Es wird nichts hochgeladen, es gibt keine Cookies und kein Tracking. Du kannst die Seite auch speichern und offline benutzen.",
-  s1: "In MAXQDA exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>). In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
-  s1x: "Funktioniert genauso mit Exporten aus ATLAS.ti, NVivo, QDA Miner und anderen Programmen, die REFI-QDA unterstützen.",
+  s1: "Aus deiner QDA-Software exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>) – das bieten u. a. MAXQDA, ATLAS.ti, NVivo und QualCoder an. In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
+  s1x: "<b>Bisher getestet: jellyqda und QualCoder</b>Bei jeder Änderung prüft ein automatischer Test Exporte aus jellyqda und QualCoder, dazu nachgestellte Varianten (Windows-Zeilenenden, andere Zeichenkodierungen, abweichende Positionszählung). <b style=\"margin-top:6px\">Noch nicht mit echten Dateien getestet: MAXQDA, ATLAS.ti, NVivo</b>Sie nutzen denselben Standard und sollten funktionieren – prüf das Ergebnis aber anhand der Stichprobe und der Hinweise in Schritt 3. Du hast eine Datei aus einem dieser Programme? Eine <a href=\"https://github.com/thedivingshellyfish/jellyqda-converter/issues\">Rückmeldung</a> hilft sehr.",
   s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
   working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
   k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
+  cases: "Fälle", caseMembers: (d, p) => d + " Dokument" + (d === 1 ? "" : "e") + " · " + p + " Textstelle" + (p === 1 ? "" : "n"),
   origin: "Herkunft", tree: "Codebaum", docs: "Dokumente", docCod: (n) => n + (n === 1 ? " Coding" : " Codings"), docChars: (n) => n.toLocaleString("de-DE") + " Zeichen",
   sample: "Stichprobe: Stimmen die Markierungen?", sampleD: "Zufällig ausgewählte Codings mit dem markierten Text. Wenn die Ausschnitte zum Code passen, sind die Positionen richtig übernommen.",
   again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem mitgelieferten Ausschnitt überein.",
@@ -533,7 +535,7 @@ const TEXTS_DE = {
   fname: "Dateiname", save: "Als .jellyqda speichern", saved: "Gespeichert ✓",
   nextT: "So geht’s weiter in R",
   nextD: "Lege die Datei in deinen Projektordner und öffne sie wie jedes jellyqda-Projekt. Beim ersten Öffnen ergänzt jellyqda automatisch Indizes und Tabellen.",
-  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
+  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
   resetBtn: "Andere Datei umwandeln",
   w: {
       transel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im Transkript (Zeitmarken-Bereiche) – noch nicht übertragbar.",
@@ -546,12 +548,17 @@ const TEXTS_DE = {
     dup: (a, b) => "Doppelter Code-Name „" + a + "“ umbenannt in „" + b + "“.", memo: "Ein Hauptcode hieß „Memo“ und wurde in „Memo (MAXQDA)“ umbenannt (jellyqda reserviert diesen Namen).",
     slash: (a) => "„/“ im Code-Namen „" + a + "“ ersetzt (jellyqda trennt Pfade mit „ / “).", bom: "Byte-Order-Mark am Textanfang entfernt.",
     links: (k) => k + " Verknüpfung(en) zwischen Elementen (Links) gibt es in jellyqda nicht.", graphs: (k) => k + " Map(s)/Grafik(en) übersprungen.",
-    notesel: (k) => k + " Markierung(en) innerhalb von Memos übersprungen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
+    casesEmpty: (l) => "Fälle ohne zugeordnete Dokumente: " + l.map((x) => "„" + x + "“").join(", ") + " – als Fall übernommen (mit Beschreibung und Fallvariablen), aber noch leer. In jellyqda unter „Dokumente → Fälle …“ Dokumente oder Textstellen zuordnen.",
+    casesQc: "Das liegt an QualCoder: Es exportiert nicht, welche Textdokumente zu einem Fall gehören (nur bei Bildern und Audio). Tipp: Leg in QualCoder vorher eine Dokumentvariable mit dem Fallnamen an – daraus macht jellyqda mit qda_cases_from_variable() die Zuordnung in einem Schritt.",
+    casesLost: (k) => k + " Zuordnung(en) zu Fällen zeigen auf ein Dokument oder eine Textstelle, die es in der Datei nicht gibt – übersprungen.",
+    notesel: (k) => k + " Markierung(en) innerhalb von Memos ohne Dokument – die Memos sind als Projekt-Memos übernommen, mit der Position im Text.",
+    noteselQc: (k) => k + " Annotation(en) ohne Dokument – das liegt an QualCoder: Es verknüpft beim Export nur die erste Annotation je Dokument. Die übrigen sind als Projekt-Memos übernommen, mit ihrer Position; in jellyqda kannst du sie dort als Textstellen-Memo neu anlegen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
     enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
   },
   shift: { lf: "ohne Wagenrücklauf (CR) in den Zeilenumbrüchen", from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
   unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
-  vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
+  looseSel: (s) => "[Markierung ohne Dokument: Zeichen " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
+  vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
   noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Abtauchen: dunkles Design", themeSurface: "Auftauchen: helles Design"
 };
 
@@ -569,15 +576,16 @@ const TEXTS_DE = {
  * Keep the set of keys identical to texts-de.js.
  */
 const TEXTS_EN = {
-  title: "jellyqda Converter", tagline: "MAXQDA & co. → jellyqda, right in your browser",
+  title: "jellyqda Converter", tagline: "QDA projects (REFI-QDA) → jellyqda, right in your browser",
   other: { href: "de/", label: "DE", title: "Deutsche Version" }, home: "https://thedivingshellyfish.github.io/jellyqda/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/",
   privT: "Your data stays on your computer.",
   privD: "The conversion happens entirely in this browser tab. Nothing is uploaded, there are no cookies and no tracking. You can also save the page and use it offline.",
-  s1: "Export from MAXQDA", s1d: "Export your project in the <b>REFI-QDA</b> exchange format (file extension <code>.qdpx</code>). In MAXQDA it is in the project’s export menu as “REFI-QDA Project” (depending on the version under <i>Home</i> or <i>Project → Export</i>). Only the code tree? Then “Code system as REFI-QDA codebook” (<code>.qdc</code>).",
-  s1x: "Works just the same with exports from ATLAS.ti, NVivo, QDA Miner and other programs that support REFI-QDA.",
+  s1: "Export from your QDA software", s1d: "Export your project in the <b>REFI-QDA</b> exchange format (file extension <code>.qdpx</code>) – MAXQDA, ATLAS.ti, NVivo and QualCoder, among others, offer it. In MAXQDA it is in the project’s export menu as “REFI-QDA Project” (depending on the version under <i>Home</i> or <i>Project → Export</i>). Only the code tree? Then “Code system as REFI-QDA codebook” (<code>.qdc</code>).",
+  s1x: "<b>Tested so far: jellyqda and QualCoder</b>With every change, an automated test checks exports from jellyqda and QualCoder, plus simulated variants (Windows line endings, other text encodings, different position counting). <b style=\"margin-top:6px\">Not yet tested with real files: MAXQDA, ATLAS.ti, NVivo</b>They use the same standard and should work – but check the result with the sample and the notes in step 3. Do you have a file from one of these programs? <a href=\"https://github.com/thedivingshellyfish/jellyqda-converter/issues\">Feedback</a> helps a lot.",
   s2: "Drop the file here", drop: "Drag a <b>.qdpx</b> or <b>.qdc</b> file here", or: "or", pick: "Choose file",
   working: "Converting …", s3: "Check & save the result",
   k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
+  cases: "Cases", caseMembers: (d, p) => d + " document" + (d === 1 ? "" : "s") + " · " + p + " passage" + (p === 1 ? "" : "s"),
   origin: "Origin", tree: "Code tree", docs: "Documents", docCod: (n) => n + (n === 1 ? " coding" : " codings"), docChars: (n) => n.toLocaleString("en-GB") + " characters",
   sample: "Sample: are the markings right?", sampleD: "Randomly chosen codings with their marked text. If the excerpts fit the code, the positions were carried over correctly.",
   again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored in the file.",
@@ -587,7 +595,7 @@ const TEXTS_EN = {
   fname: "File name", save: "Save as .jellyqda", saved: "Saved ✓",
   nextT: "Next steps in R",
   nextD: "Put the file into your project folder and open it like any jellyqda project. On first opening, jellyqda adds indexes and tables automatically.",
-  nextTips: ["jellyqda not installed yet? The <a href=\"https://thedivingshellyfish.github.io/jellyqda/#install\">install guide</a> shows every step for your system – from R and RStudio to the first opened file.", "Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
+  nextTips: ["jellyqda not installed yet? The <a href=\"https://thedivingshellyfish.github.io/jellyqda/#install\">install guide</a> shows every step for your system – from R and RStudio to the first opened file.", "Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
   resetBtn: "Convert another file",
   w: {
       transel: (n, k) => "“" + n + "”: " + k + " marking(s) in the transcript (time ranges) – can’t be carried over yet.",
@@ -600,12 +608,17 @@ const TEXTS_EN = {
     dup: (a, b) => "Duplicate code name “" + a + "” renamed to “" + b + "”.", memo: "A top-level code was called “Memo” and was renamed to “Memo (MAXQDA)” (jellyqda reserves this name).",
     slash: (a) => "Replaced “/” in the code name “" + a + "” (jellyqda separates paths with “ / ”).", bom: "Removed a byte order mark at the start of a text.",
     links: (k) => k + " link(s) between items – jellyqda has no links.", graphs: (k) => k + " map(s)/graph(s) skipped.",
-    notesel: (k) => k + " marking(s) inside memos skipped.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
+    casesEmpty: (l) => "Cases without assigned documents: " + l.map((x) => "“" + x + "”").join(", ") + " – carried over as cases (with description and case variables), but still empty. In jellyqda, assign documents or passages under “Documents → Cases …”.",
+    casesQc: "This is due to QualCoder: it does not export which text documents belong to a case (only for pictures and audio). Tip: in QualCoder, first add a document variable with the case name – jellyqda turns it into the assignment in one step with qda_cases_from_variable().",
+    casesLost: (k) => k + " case assignment(s) point to a document or passage that is not in the file – skipped.",
+    notesel: (k) => k + " marking(s) inside memos without a document – the memos are carried over as project memos, with the position in the text.",
+    noteselQc: (k) => k + " annotation(s) without a document – this is due to QualCoder: on export it links only the first annotation of each document. The others are carried over as project memos, with their position; in jellyqda you can create them again as passage memos.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
     enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
   },
   shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
   unexpected: "Unexpected error: ", defaultName: "project",
-  vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
+  looseSel: (s) => "[Marking without a document: characters " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
+  vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
   noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Dive: dark theme", themeSurface: "Surface: light theme"
 };
 
@@ -1036,6 +1049,7 @@ async function readTextSource(ctx, el, name, guid, format, outer) {
   if (transSel) ctx.notes.push(TX.w.transel(name, transSel));
 
   const sels = kids(el, "PlainTextSelection").map((s) => ({
+    guid: attr(s, "guid"),                // target of a case's <SelectionRef>
     s: +attr(s, "startPosition"),
     e: +attr(s, "endPosition"),
     name: attr(s, "name") || "",          // MAXQDA stores the marked text here
@@ -1100,28 +1114,29 @@ async function readSources(root, ctx) {
   }
 }
 
-// ---- src/js/refi/apply-cases.js
+// ---- src/js/refi/read-cases.js
 /**
- * refi/apply-cases.js – turn <Cases> into document variables.
+ * refi/read-cases.js – read <Cases> as they are; model/build-cases.js turns
+ * them into jellyqda cases (tables cases + case_members, jellyqda >= 0.10).
  *
- * jellyqda has no cases. Instead, every document of a case gets the case's
- * variable values plus a variable "Case" (TX.vCase) with the case name.
+ * A REFI-QDA case has a name, a description, variable values and members:
+ *   <SourceRef targetGUID>     a whole document
+ *   <SelectionRef targetGUID>  a passage: the GUID of a <PlainTextSelection>
+ *                              inside a <TextSource>, whose converted
+ *                              position model/add-source.js remembers
  *
  * @param {Element} root
- * @param {Map<string, object>} srcByGuid  sources read so far (modified)
- * @param {Map<string, string>} varByGuid
+ * @param {Map<string, string>} varByGuid  variable GUID -> name
+ * @returns {object[]} [{ name, desc, vars, docs: [source GUID], sels: [selection GUID] }]
  */
-function applyCases(root, srcByGuid, varByGuid) {
-  for (const c of kids(kid(root, "Cases"), "Case")) {
-    const v = readVariableValues(c, varByGuid), cname = attr(c, "name");
-    for (const r of kids(c, "SourceRef")) {
-      const src = srcByGuid.get(attr(r, "targetGUID"));
-      if (src) {
-        Object.assign(src.vars, v);
-        if (cname) src.vars[TX.vCase] = cname;
-      }
-    }
-  }
+function readCases(root, varByGuid) {
+  return kids(kid(root, "Cases"), "Case").map((c) => ({
+    name: attr(c, "name") || "",
+    desc: txt(kid(c, "Description")),
+    vars: readVariableValues(c, varByGuid),
+    docs: kids(c, "SourceRef").map((r) => attr(r, "targetGUID")),
+    sels: kids(c, "SelectionRef").map((r) => attr(r, "targetGUID"))
+  }));
 }
 
 // ---- src/js/refi/apply-sets.js
@@ -1183,7 +1198,7 @@ function noteUnsupported(root, notes) {
  * @param {File} file
  * @returns {Promise<object>} P = {
  *   kind: "project"|"codebook", projName, origin, projDesc, projNotes[],
- *   codes[], codeByGuid, noteByGuid, sources[], notes[] }
+ *   codes[], codeByGuid, noteByGuid, sources[], notes[], cases[] }
  */
 async function readProject(file) {
   const notes = [];
@@ -1196,7 +1211,6 @@ async function readProject(file) {
 
   const ctx = { zip, notes, varByGuid, sources: [], srcByGuid: new Map() };
   await readSources(root, ctx);
-  applyCases(root, ctx.srcByGuid, varByGuid);
   applySets(root, ctx.srcByGuid, notes);
   noteUnsupported(root, notes);
 
@@ -1206,7 +1220,8 @@ async function readProject(file) {
     origin: attr(root, "origin") || "",
     projDesc: txt(kid(root, "Description")),
     projNotes: noteRefs(root),
-    codes, codeByGuid, noteByGuid, sources: ctx.sources, notes
+    codes, codeByGuid, noteByGuid, sources: ctx.sources, notes,
+    cases: readCases(root, varByGuid)
   };
 }
 
@@ -1530,7 +1545,7 @@ function buildCodeRows(B) {
     const parentRow = pid ? codeRows[pid - 1] : null;
     const color = normColor(c.color) || (parentRow ? parentRow.color : PALETTE[pal++ % PALETTE.length]);
     const id = codeRows.length + 1;
-    codeRows.push({ id, label: l, parent_id: pid, color, description: c.desc || "", src: c });
+    codeRows.push({ id, label: l, parent_id: pid, color, description: stripMemoCopies(B, c.desc, c.notes) || "", src: c });   // memos come as code memos
     codeId.set(c, id);
   });
   B.codeRows = codeRows;
@@ -1606,6 +1621,106 @@ function commentRepeatsNote(B, sel) {
     const n = B.P.noteByGuid.get(g);
     return !!n && (c === squash(n.text) || c === squash(n.name + ": " + n.text));
   });
+}
+
+// ---- src/js/model/strip-memo-copies.js
+/**
+ * model/strip-memo-copies.js – remove copies of linked notes from the end of
+ * a description.
+ *
+ * jellyqda (since 0.10.1) writes document, code and project memos twice: as
+ * <Note>s linked by <NoteRef> and, because QualCoder only reads memos from
+ * <Description>, also as text at the end of the description of the
+ * document, code or project – one block per memo, "title: text" or just
+ * the text, separated by a blank line. Without this check every such memo
+ * would arrive twice (once as memo, once inside the description).
+ *
+ * Blocks are removed from the end as long as one equals a linked note
+ * (its text, or "name: text"). Anything else stays untouched, e.g. a coding
+ * guideline in front of the memos, or a description written by hand.
+ *
+ * @param {object}   B     model builder state (needs B.P.noteByGuid)
+ * @param {string}   desc  the description
+ * @param {string[]} refs  GUIDs of the notes linked to the same element
+ * @returns {string} the description without the copies ("" if nothing is left)
+ */
+function stripMemoCopies(B, desc, refs) {
+  if (!desc || !refs || !refs.length) return desc;
+  const norm = (s) => String(s).replace(/\r\n?/g, "\n").trim();
+  const copies = [];
+  for (const g of refs) {
+    const n = B.P.noteByGuid.get(g);
+    if (!n || !n.text) continue;
+    copies.push(norm(n.text));
+    if (n.name) copies.push(norm(n.name + ": " + n.text));
+  }
+  copies.sort((a, b) => b.length - a.length);   // "title: text" before "text"
+  let d = norm(desc), found = true;
+  while (d && found) {
+    found = false;
+    for (const c of copies) {
+      if (!c) continue;
+      if (d === c) { d = ""; found = true; break; }
+      if (d.endsWith("\n\n" + c)) { d = d.slice(0, d.length - c.length - 2).trim(); found = true; break; }
+    }
+  }
+  return d;
+}
+
+// ---- src/js/model/build-cases.js
+/**
+ * model/build-cases.js – REFI-QDA cases -> jellyqda cases.
+ *
+ * Rows for the tables `cases` (name, description, variables in meta_json
+ * as {"variables": {...}}, like qda_case_set_var()) and `case_members`
+ * (a whole document: start/end NULL; a passage: start/end in jellyqda
+ * counting, from B.selPos filled by model/add-source.js).
+ *
+ * Nothing is dropped silently:
+ *   - a case without any document is still created (name, description,
+ *     variables) and named in a warning; for QualCoder files the warning
+ *     says why (QualCoder does not export which text documents belong to a
+ *     case) – TX.w.casesEmpty / casesQc
+ *   - members pointing to an unknown document or selection are counted
+ *     (TX.w.casesLost)
+ * Case names are unique in jellyqda: duplicates get " (2)", " (3)", …
+ *
+ * @param {object} B  model builder state (needs P.cases, P.srcByGuid, srcId, selPos)
+ */
+function buildCases(B) {
+  const names = new Set(), empty = [];
+  let lost = 0;
+  B.caseRows = []; B.caseMemberRows = [];
+  for (const c of B.P.cases) {
+    const base = c.name.trim() || TX.noname;
+    let name = base, k = 2;
+    while (names.has(name)) name = base + " (" + k++ + ")";
+    names.add(name);
+    const id = B.caseRows.length + 1;
+    const meta = Object.keys(c.vars).length ? { variables: c.vars } : {};
+    B.caseRows.push({ id, name, description: c.desc || "", meta_json: JSON.stringify(meta) });
+    const seen = new Set();
+    const member = (source_id, start, end) => {
+      const key = source_id + ":" + start + ":" + end;
+      if (seen.has(key)) return;
+      seen.add(key);
+      B.caseMemberRows.push({ id: B.caseMemberRows.length + 1, case_id: id, source_id, start, end });
+    };
+    for (const g of c.docs) {
+      const sid = B.srcId.get(g);
+      if (sid) member(sid, null, null); else lost++;
+    }
+    for (const g of c.sels) {
+      const p = B.selPos.get(g);
+      if (p) member(p.source_id, p.start, p.end); else lost++;
+    }
+    if (!seen.size) empty.push(name);
+  }
+  if (empty.length) {
+    B.notes.push(TX.w.casesEmpty(empty));
+    if (/^QualCoder/i.test(B.origin)) B.notes.push(TX.w.casesQc);
+  }
+  if (lost) B.notes.push(TX.w.casesLost(lost));
 }
 
 // ---- src/js/model/describe-shift.js
@@ -1710,9 +1825,14 @@ async function addSource(B, s) {
 
   let outside = 0;
   sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  // positions of all selections, for the passages of cases (model/build-cases.js)
+  if (s.guid) B.srcId.set(s.guid, id);
+  sels.forEach((sel, i) => { if (sel.guid && cv.pos[i]) B.selPos.set(sel.guid, { source_id: id, start: cv.pos[i][0], end: cv.pos[i][1] }); });
   if (outside) B.notes.push(TX.w.outside(name, outside));
 
-  if (s.desc) addMemoRow(B, { text_: s.desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
+  // the description without copies of the document's notes (strip-memo-copies.js)
+  const desc = stripMemoCopies(B, s.desc, s.notes);
+  if (desc) addMemoRow(B, { text_: desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
   s.notes.filter((g) => !anchored.includes(g)).forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
 }
 
@@ -1752,7 +1872,7 @@ function buildEvents(B) {
   }));
   events.push({
     action: "qdpx_convert",
-    details: JSON.stringify({ file: B.fileName, origin: B.origin, sources: B.srcRows.length, codes: B.codeRows.length, codings: B.codingRows.length, memos: B.memoRows.length, notes: B.notes, desc: TX.conv + " " + B.fileName }),
+    details: JSON.stringify({ file: B.fileName, origin: B.origin, sources: B.srcRows.length, codes: B.codeRows.length, codings: B.codingRows.length, memos: B.memoRows.length, cases: B.caseRows.length, notes: B.notes, desc: TX.conv + " " + B.fileName }),
     created_at: t
   });
   events.forEach((e, i) => e.id = i + 1);
@@ -1771,7 +1891,12 @@ function buildEvents(B) {
  *   P, t (timestamp), origin, fileName, notes[]   – input / settings
  *   codeRows[], codeId (Map code -> id)           – model/build-code-rows.js
  *   srcRows[], codingRows[], memoRows[]           – filled by add-source.js …
+ *   srcId, selPos (GUID -> row / position)        – add-source.js, for
+ *   caseRows[], caseMemberRows[]                    model/build-cases.js
  *   usedNames, nVars (Set), nocode, check         – bookkeeping
+ *
+ * Descriptions lose the copies of their own notes first
+ * (model/strip-memo-copies.js, jellyqda writes memos to both places).
  *
  * Memo order: per document (passages, description, document notes), then
  * code notes, project description, project notes, and finally all notes
@@ -1786,7 +1911,8 @@ async function buildModel(P, fileName) {
   const B = {
     P, fileName, t: now(), notes: P.notes.slice(),
     origin: (P.origin || "REFI-QDA").trim(),
-    srcRows: [], codingRows: [], memoRows: [],
+    srcRows: [], codingRows: [], memoRows: [], caseRows: [], caseMemberRows: [],
+    srcId: new Map(), selPos: new Map(),     // source / selection GUID -> jellyqda (for cases)
     usedNames: new Set(), nVars: new Set(), nocode: 0,
     check: { checked: 0, ok: 0, shifted: null }
   };
@@ -1794,26 +1920,32 @@ async function buildModel(P, fileName) {
   buildCodeRows(B);
   for (const s of P.sources) await addSource(B, s);
   if (B.nocode) B.notes.push(TX.w.nocode(B.nocode));
+  buildCases(B);
 
   B.codeRows.forEach((c) => c.src.notes.forEach((g) => addNoteMemo(B, g, "code", { code_id: c.id })));
-  if (P.projDesc) addMemoRow(B, { text_: P.projDesc, created_at: B.t, kind: "project", title: TX.projMemo, updated_at: B.t });
+  const projDesc = stripMemoCopies(B, P.projDesc, P.projNotes);   // no second copy of project memos
+  if (projDesc) addMemoRow(B, { text_: projDesc, created_at: B.t, kind: "project", title: TX.projMemo, updated_at: B.t });
   P.projNotes.forEach((g) => addNoteMemo(B, g, "project", {}));
   for (const [, n] of P.noteByGuid) {
     if (!n.used && n.text) {
       n.used = true;
-      addMemoRow(B, { text_: n.text, created_at: n.created || B.t, kind: "project", title: n.name, updated_at: n.created || B.t });
+      // a note with a marking but no document (e.g. QualCoder links only the
+      // first annotation of a document): keep the text, say where it pointed
+      const where = !n.anchored && n.sels.length ? TX.looseSel(n.sels) + "\n\n" : "";
+      addMemoRow(B, { text_: where + n.text, created_at: n.created || B.t, kind: "project", title: n.name, updated_at: n.created || B.t });
     }
   }
 
   // selections inside notes that did not become passage memos are lost
   let noteSels = 0;
   for (const [, n] of P.noteByGuid) if (!n.anchored) noteSels += n.sels.length;
-  if (noteSels) B.notes.push(TX.w.notesel(noteSels));
+  if (noteSels) B.notes.push(/^QualCoder/i.test(B.origin) ? TX.w.noteselQc(noteSels) : TX.w.notesel(noteSels));
 
   B.outName = outputFileName(P.projName);
   const events = buildEvents(B);
   return {
     srcRows: B.srcRows, codeRows: B.codeRows, codingRows: B.codingRows, memoRows: B.memoRows,
+    caseRows: B.caseRows, caseMemberRows: B.caseMemberRows,
     events, notes: B.notes, nVars: B.nVars.size, check: B.check, outName: B.outName, origin: B.origin
   };
 }
@@ -1844,22 +1976,30 @@ const UTF8 = new TextEncoder();
  *   therefore stored as NULL in the record (see sqlite/sqlite-bytes.js).
  * TABLE_ORDER: order in which tables are written; `sqlite_sequence` (the
  *   AUTOINCREMENT counter table) is registered right after `sources`.
+ * AUTOINDEX: the automatic index SQLite needs for a UNIQUE column
+ *   (cases.name); written by sqlite/build-index.js. Without it the file
+ *   reads fine but the first INSERT fails ("disk image is malformed").
  */
 const SCHEMA = {
   sources: "CREATE TABLE sources (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      name TEXT NOT NULL,\n      format TEXT NOT NULL,\n      frozen_text TEXT NOT NULL,\n      meta_json TEXT NOT NULL DEFAULT '{}'\n    )",
   codes: "CREATE TABLE codes (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      label TEXT NOT NULL,\n      parent_id INTEGER REFERENCES codes(id) ON DELETE CASCADE,\n      color TEXT NOT NULL DEFAULT '#E69F00',\n      description TEXT NOT NULL DEFAULT '',\n      anchor TEXT DEFAULT '',\n      coding_rule TEXT DEFAULT ''\n    )",
   codings: "CREATE TABLE codings (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,\n      code_id INTEGER NOT NULL REFERENCES codes(id) ON DELETE CASCADE,\n      start INTEGER NOT NULL,\n      end INTEGER NOT NULL,\n      memo TEXT NOT NULL DEFAULT '',\n      paraphrase TEXT DEFAULT '',\n      generalization TEXT DEFAULT '',\n      CHECK (start >= 1 AND end >= start)\n    )",
   memos: "CREATE TABLE memos (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      text_ TEXT NOT NULL,\n      created_at TEXT NOT NULL,\n      kind TEXT NOT NULL DEFAULT 'project',\n      title TEXT NOT NULL DEFAULT '',\n      source_id INTEGER REFERENCES sources(id) ON DELETE CASCADE,\n      code_id INTEGER REFERENCES codes(id) ON DELETE CASCADE,\n      start INTEGER,\n      end INTEGER,\n      updated_at TEXT\n    )",
+  cases: "CREATE TABLE cases (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      name TEXT NOT NULL UNIQUE,\n      description TEXT DEFAULT '',\n      meta_json TEXT DEFAULT '{}'\n    )",
+  case_members: "CREATE TABLE case_members (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      case_id INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE,\n      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,\n      start INTEGER,\n      end INTEGER,\n      CHECK ((start IS NULL AND end IS NULL) OR (start >= 1 AND end >= start))\n    )",
   events: "CREATE TABLE events (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      action TEXT NOT NULL,\n      details TEXT NOT NULL DEFAULT '{}',\n      created_at TEXT NOT NULL\n    )"
 };
+const AUTOINDEX = { cases: { name: "sqlite_autoindex_cases_1", cols: ["name"] } };
 const COLS = {
   sources: ["id", "name", "format", "frozen_text", "meta_json"],
   codes: ["id", "label", "parent_id", "color", "description", "anchor", "coding_rule"],
   codings: ["id", "source_id", "code_id", "start", "end", "memo", "paraphrase", "generalization"],
   memos: ["id", "text_", "created_at", "kind", "title", "source_id", "code_id", "start", "end", "updated_at"],
-  events: ["id", "action", "details", "created_at"]
+  events: ["id", "action", "details", "created_at"],
+  cases: ["id", "name", "description", "meta_json"],
+  case_members: ["id", "case_id", "source_id", "start", "end"]
 };
-const TABLE_ORDER = [["sources", "srcRows"], ["codes", "codeRows"], ["codings", "codingRows"], ["memos", "memoRows"], ["events", "events"]];
+const TABLE_ORDER = [["sources", "srcRows"], ["codes", "codeRows"], ["codings", "codingRows"], ["memos", "memoRows"], ["events", "events"], ["cases", "caseRows"], ["case_members", "caseMemberRows"]];
 
 // ---- src/js/sqlite/varint.js
 /**
@@ -2020,6 +2160,143 @@ function interiorCell(childPage, key) {
   return c;
 }
 
+// ---- src/js/sqlite/index-cell.js
+/**
+ * sqlite/index-cell.js – build an index b-tree cell, spilling to overflow pages.
+ *
+ * Leaf cell     = varint(payload size) + payload start [+ 4-byte overflow page]
+ * Interior cell = 4-byte left child page + the same.
+ * The payload is the index record (the indexed columns + the table rowid).
+ * Index pages keep less payload locally than table leaves: at most
+ * X = (U−12)·64/255 − 23 bytes (https://sqlite.org/fileformat2.html#b_tree_pages);
+ * the rest goes into a chain of overflow pages like in sqlite/leaf-cell.js.
+ *
+ * @param {object} pager
+ * @param {Uint8Array} payload  record from sqlite/encode-record.js
+ * @param {number|null} leftChild  page number for interior cells, null for leaves
+ * @returns {Uint8Array} the cell
+ */
+function indexCell(pager, payload, leftChild) {
+  const U = PAGE_SIZE, P = payload.length;
+  const X = Math.floor((U - 12) * 64 / 255) - 23, Mn = Math.floor((U - 12) * 32 / 255) - 23;
+  let local = P;
+  if (P > X) { const K = Mn + ((P - Mn) % (U - 4)); local = K <= X ? K : Mn; }
+
+  const pre = leftChild != null ? 4 : 0, head = varint(P);
+  const cell = new Uint8Array(pre + head.length + local + (local < P ? 4 : 0));
+  if (pre) new DataView(cell.buffer).setUint32(0, leftChild);
+  cell.set(head, pre);
+  cell.set(payload.subarray(0, local), pre + head.length);
+
+  if (local < P) {
+    let rest = payload.subarray(local), prev = null, first = 0;
+    while (rest.length) {
+      const pg = pager.alloc(), chunk = rest.subarray(0, U - 4);
+      pager.pages[pg - 1].set(chunk, 4);
+      if (prev) new DataView(pager.pages[prev - 1].buffer).setUint32(0, pg); else first = pg;
+      prev = pg;
+      rest = rest.subarray(U - 4);
+    }
+    new DataView(cell.buffer).setUint32(pre + head.length + local, first);
+  }
+  return cell;
+}
+
+// ---- src/js/sqlite/build-index.js
+/**
+ * sqlite/build-index.js – write an index b-tree (e.g. the automatic index
+ * of a UNIQUE column), bottom-up.
+ *
+ * Why: a UNIQUE constraint (cases.name in jellyqda) needs its index
+ * "sqlite_autoindex_<table>_1" in the file. Without it SQLite can still
+ * read the table, but the first INSERT reports "database disk image is
+ * malformed".
+ *
+ * Unlike a table b-tree, an index b-tree keeps entries in its interior
+ * pages too: between two child pages sits one entry that is larger than
+ * everything left of it and smaller than everything right of it. So each
+ * level is built from a list  child, entry, child, entry, …, child:
+ * pages are packed greedily (leaves: 0x0a, interior: 0x02 with the last
+ * child as right-most pointer), and the entry after each full page moves up
+ * one level as separator.
+ *
+ * @param {object} pager
+ * @param {Array<Array>} keys  one value array per row, e.g. [name, rowid];
+ *   sorted here with SQLite's BINARY collation (bytes of the UTF-8 text)
+ * @returns {number} root page number
+ */
+function buildIndex(pager, keys) {
+  const PS = PAGE_SIZE;
+  const cmp = (a, b) => {
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const x = a[i], y = b[i];
+      if (x === y) continue;
+      if (typeof x === "number" && typeof y === "number") return x - y;
+      const bx = UTF8.encode(String(x)), by = UTF8.encode(String(y));
+      for (let j = 0; j < Math.min(bx.length, by.length); j++) if (bx[j] !== by[j]) return bx[j] - by[j];
+      return bx.length - by.length;
+    }
+    return 0;
+  };
+  const payloads = keys.slice().sort(cmp).map(encodeRecord);
+
+  // 1. leaves: greedy, one entry between two leaves goes up as separator
+  let level = [];            // alternating {pg} and {payload}
+  let cur = [], used = 8;
+  const flushLeaf = () => {
+    const pg = pager.alloc();
+    writePage(pager, pg, 0x0a, cur.map((p) => indexCell(pager, p, null)));
+    level.push({ pg });
+    cur = []; used = 8;
+  };
+  for (let i = 0; i < payloads.length; i++) {
+    const size = 2 + indexCellSize(payloads[i], false);
+    // page full: this entry becomes the separator -- unless it is the last
+    // one, which then opens a new leaf (no empty leaf at the end)
+    if (cur.length && used + size > PS && i < payloads.length - 1) {
+      flushLeaf();
+      level.push({ payload: payloads[i] });     // separator, not stored in a leaf
+      continue;
+    }
+    if (cur.length && used + size > PS) flushLeaf();
+    cur.push(payloads[i]);
+    used += size;
+  }
+  flushLeaf();
+
+  // 2. interior levels until one page is left
+  while (level.length > 1) {
+    const next = [];
+    let cells = [], u = 12, i = 0;
+    while (i < level.length) {
+      const child = level[i], sep = level[i + 1];
+      // last child of the level, or the next cell would not fit: close the page
+      if (!sep || (cells.length && u + 2 + 4 + indexCellSize(sep.payload, true) > PS)) {
+        const pg = pager.alloc();
+        writePage(pager, pg, 0x02, cells, child.pg);
+        next.push({ pg });
+        if (sep) next.push(sep);                  // moves up one level
+        cells = []; u = 12; i += 2;
+        continue;
+      }
+      cells.push(indexCell(pager, sep.payload, child.pg));
+      u += 2 + 4 + indexCellSize(sep.payload, true) - 4;
+      i += 2;
+    }
+    level = next;
+  }
+  return level[0].pg;
+}
+
+// size of an index cell without writing overflow pages (for packing)
+function indexCellSize(payload, interior) {
+  const U = PAGE_SIZE, P = payload.length;
+  const X = Math.floor((U - 12) * 64 / 255) - 23, Mn = Math.floor((U - 12) * 32 / 255) - 23;
+  let local = P;
+  if (P > X) { const K = Mn + ((P - Mn) % (U - 4)); local = K <= X ? K : Mn; }
+  return (interior ? 4 : 0) + varint(P).length + local + (local < P ? 4 : 0);
+}
+
 // ---- src/js/sqlite/write-page.js
 /**
  * sqlite/write-page.js – fill one b-tree page with cells.
@@ -2146,8 +2423,9 @@ function writeHeader(pager) {
  * Writes a valid SQLite 3 database without any library, following the
  * documented file format (https://sqlite.org/fileformat2.html): one table
  * b-tree per table (with overflow pages for long texts), sqlite_sequence for
- * AUTOINCREMENT, and sqlite_master on page 1. No indexes – jellyqda creates
- * them on the first qda_open().
+ * AUTOINCREMENT, the automatic index of UNIQUE columns (AUTOINDEX in
+ * sqlite/schema.js) and sqlite_master on page 1. Other indexes are not
+ * written – jellyqda creates them on the first qda_open().
  *
  * Quick check of an output file:
  *   sqlite3 file.jellyqda "PRAGMA integrity_check"
@@ -2165,6 +2443,8 @@ function sqliteBytes(M) {
     // id is the rowid alias -> stored as NULL in the record
     const root = buildTree(pager, rows.map((r) => [r.id, COLS[name].map((c) => c === "id" ? null : r[c] === undefined ? null : r[c])]));
     master.push([rid++, ["table", name, name, root, SCHEMA[name]]]);
+    const ai = AUTOINDEX[name];
+    if (ai) master.push([rid++, ["index", ai.name, name, buildIndex(pager, rows.map((r) => ai.cols.map((c) => r[c]).concat([r.id]))), null]]);
     // root page of sqlite_sequence is only known later (-1 = placeholder)
     if (name === "sources") master.push([rid++, ["table", "sqlite_sequence", "sqlite_sequence", -1, "CREATE TABLE sqlite_sequence(name,seq)"]]);
     if (rows.length) seq.push([seq.length + 1, [name, rows[rows.length - 1].id]]);
@@ -2370,6 +2650,25 @@ function docsHtml(M) {
   }).join("") + "</div>";
 }
 
+// ---- src/js/ui/cases-html.js
+/**
+ * ui/cases-html.js – list of the converted cases with their members
+ * (whole documents and passages) and variables.
+ *
+ * @param {object} M
+ * @returns {string} HTML ("" without cases)
+ */
+function casesHtml(M) {
+  if (!M.caseRows.length) return "";
+  return "<h4>" + TX.cases + '</h4><div class="list">' + M.caseRows.map((c) => {
+    const m = M.caseMemberRows.filter((r) => r.case_id === c.id);
+    const docs = m.filter((r) => r.start === null).length, pas = m.length - docs;
+    const vars = JSON.parse(c.meta_json).variables;
+    return '<div class="li"><span class="t"><b>' + esc(c.name) + "</b><small>" + TX.caseMembers(docs, pas)
+      + (vars ? " · " + esc(Object.entries(vars).map(([k, v]) => k + ": " + v).join(", ")) : "") + "</small></span></div>";
+  }).join("") + "</div>";
+}
+
 // ---- src/js/ui/notes-html.js
 /**
  * ui/notes-html.js – "What was not carried over": all warnings, deduplicated.
@@ -2398,6 +2697,7 @@ function render() {
     checkHtml(M) +
     (M.codeRows.length ? "<h4>" + TX.tree + "</h4>" + treeHtml(M.codeRows, M.codingRows) : "") +
     docsHtml(M) +
+    casesHtml(M) +
     (M.codingRows.length ? "<h4>" + TX.sample + '</h4><p class="small muted" style="margin-top:0">' + TX.sampleD + '</p><div id="smp">' + sampleHtml(M) + '</div><button class="btn small" id="again">' + TX.again + "</button>" : "") +
     notesHtml(M);
   $("fname").value = M.outName;

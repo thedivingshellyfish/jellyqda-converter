@@ -44,8 +44,13 @@ async function addSource(B, s) {
 
   let outside = 0;
   sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  // positions of all selections, for the passages of cases (model/build-cases.js)
+  if (s.guid) B.srcId.set(s.guid, id);
+  sels.forEach((sel, i) => { if (sel.guid && cv.pos[i]) B.selPos.set(sel.guid, { source_id: id, start: cv.pos[i][0], end: cv.pos[i][1] }); });
   if (outside) B.notes.push(TX.w.outside(name, outside));
 
-  if (s.desc) addMemoRow(B, { text_: s.desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
+  // the description without copies of the document's notes (strip-memo-copies.js)
+  const desc = stripMemoCopies(B, s.desc, s.notes);
+  if (desc) addMemoRow(B, { text_: desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
   s.notes.filter((g) => !anchored.includes(g)).forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
 }

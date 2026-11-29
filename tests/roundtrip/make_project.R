@@ -112,6 +112,12 @@ for (sid in src$id) qda_source_set_var(sid, "Gruppe", if (sid %% 2) "A" else "B"
 qda_source_set_var(src$id[1], "Alter", "34")
 qda_case_add("Person 1", sources = src$id[1:2])
 qda_case_set_var("Person 1", "Geschlecht", "w")
+# a case with a passage (e.g. one speaker of a group interview) and a
+# description, and an empty case (both since jellyqda-converter writes
+# real jellyqda cases)
+qda_case_add("Gruppe – Sprecherin B", description = "Teilnehmerin der Gruppe")
+qda_case_assign("Gruppe – Sprecherin B", source = src$id[7], start = 40L, end = 120L)
+qda_case_add("Noch leer")
 
 qda_export_qdpx(file.path(wd, "original.qdpx"), user = "Test")
 qda_close()

@@ -4,8 +4,9 @@
  * Writes a valid SQLite 3 database without any library, following the
  * documented file format (https://sqlite.org/fileformat2.html): one table
  * b-tree per table (with overflow pages for long texts), sqlite_sequence for
- * AUTOINCREMENT, and sqlite_master on page 1. No indexes – jellyqda creates
- * them on the first qda_open().
+ * AUTOINCREMENT, the automatic index of UNIQUE columns (AUTOINDEX in
+ * sqlite/schema.js) and sqlite_master on page 1. Other indexes are not
+ * written – jellyqda creates them on the first qda_open().
  *
  * Quick check of an output file:
  *   sqlite3 file.jellyqda "PRAGMA integrity_check"
@@ -23,6 +24,8 @@ function sqliteBytes(M) {
     // id is the rowid alias -> stored as NULL in the record
     const root = buildTree(pager, rows.map((r) => [r.id, COLS[name].map((c) => c === "id" ? null : r[c] === undefined ? null : r[c])]));
     master.push([rid++, ["table", name, name, root, SCHEMA[name]]]);
+    const ai = AUTOINDEX[name];
+    if (ai) master.push([rid++, ["index", ai.name, name, buildIndex(pager, rows.map((r) => ai.cols.map((c) => r[c]).concat([r.id]))), null]]);
     // root page of sqlite_sequence is only known later (-1 = placeholder)
     if (name === "sources") master.push([rid++, ["table", "sqlite_sequence", "sqlite_sequence", -1, "CREATE TABLE sqlite_sequence(name,seq)"]]);
     if (rows.length) seq.push([seq.length + 1, [name, rows[rows.length - 1].id]]);

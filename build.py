@@ -50,7 +50,7 @@ JS_FILES = [
     "refi/read-variable-values.js",
     "refi/read-text-source.js",
     "refi/read-sources.js",
-    "refi/apply-cases.js",
+    "refi/read-cases.js",
     "refi/apply-sets.js",
     "refi/note-unsupported.js",
     "refi/read-project.js",
@@ -71,6 +71,8 @@ JS_FILES = [
     "model/add-memo-row.js",
     "model/add-note-memo.js",
     "model/comment-repeats-note.js",
+    "model/strip-memo-copies.js",
+    "model/build-cases.js",
     "model/describe-shift.js",
     "model/add-selection.js",
     "model/add-source.js",
@@ -86,6 +88,8 @@ JS_FILES = [
     "sqlite/create-pager.js",
     "sqlite/leaf-cell.js",
     "sqlite/interior-cell.js",
+    "sqlite/index-cell.js",
+    "sqlite/build-index.js",
     "sqlite/write-page.js",
     "sqlite/build-tree.js",
     "sqlite/write-header.js",
@@ -102,6 +106,7 @@ JS_FILES = [
     "ui/kpis-html.js",
     "ui/check-html.js",
     "ui/docs-html.js",
+    "ui/cases-html.js",
     "ui/notes-html.js",
     "ui/render.js",
     "ui/handle-file.js",
@@ -120,7 +125,7 @@ JS_FILES = [
 ]
 
 BANNER = """/* ============================================================
-   jellyqda Converter – REFI-QDA (.qdpx / .qdc, e.g. from MAXQDA) -> .jellyqda
+   jellyqda Converter – REFI-QDA (.qdpx / .qdc from QDA software) -> .jellyqda
    Runs entirely in the browser: reads the ZIP (DecompressionStream) and the
    XML (DOMParser) and writes the SQLite file itself. No libraries, no upload,
    no cookies.
@@ -163,10 +168,10 @@ body, js = read(SRC / "converter-body.html"), build_script()
 PAGES = [
     # (output, language, title, description, path to the logo)
     ("index.html", "en", "jellyqda Converter",
-     "Convert MAXQDA, ATLAS.ti or NVivo projects (REFI-QDA, .qdpx) into a jellyqda project file – entirely in your browser, no upload.",
+     "Convert projects from QDA software (REFI-QDA, .qdpx – e.g. QualCoder, MAXQDA, ATLAS.ti, NVivo) into a jellyqda project file – entirely in your browser, no upload.",
      "jellyqda-logo.svg"),
     ("de/index.html", "de", "jellyqda Converter",
-     "MAXQDA-, ATLAS.ti- oder NVivo-Projekte (REFI-QDA, .qdpx) in eine jellyqda-Projektdatei umwandeln – komplett im Browser, ohne Upload.",
+     "Projekte aus QDA-Software (REFI-QDA, .qdpx – z. B. QualCoder, MAXQDA, ATLAS.ti, NVivo) in eine jellyqda-Projektdatei umwandeln – komplett im Browser, ohne Upload.",
      "../jellyqda-logo.svg"),
 ]
 for out, lang, title, desc, icon in PAGES:

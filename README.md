@@ -1,11 +1,19 @@
 # jellyqda Converter
 
-Convert MAXQDA, ATLAS.ti or NVivo projects (REFI-QDA, `.qdpx`) into a [jellyqda](https://github.com/thedivingshellyfish/jellyqda) project file – entirely in your browser, no upload.
+Convert projects from QDA software (REFI-QDA, `.qdpx`) into a [jellyqda](https://github.com/thedivingshellyfish/jellyqda) project file – entirely in your browser, no upload.
 
 - **English:** https://thedivingshellyfish.github.io/jellyqda-converter/
 - **Deutsch:** https://thedivingshellyfish.github.io/jellyqda-converter/de/
 
-Each page is a single, self-contained HTML file without external libraries. Your project data never leaves your computer. *MAXQDA & Co. → jellyqda, komplett im Browser, ohne Upload.*
+Each page is a single, self-contained HTML file without external libraries. Your project data never leaves your computer. *QDA-Projekte → jellyqda, komplett im Browser, ohne Upload.*
+
+## What is tested
+
+| Source | Status |
+|---|---|
+| jellyqda (`qda_export_qdpx()`) | tested automatically on every change (`tests/roundtrip/`), incl. simulated variants: CRLF, byte order marks, UTF-16, Windows-1252, positions counted from 1 with inclusive end |
+| QualCoder (4.x) | tested automatically: real REFI-QDA import/export of QualCoder, both directions; its known export limits are reported by the converter |
+| MAXQDA, ATLAS.ti, NVivo, others | **not yet tested with real files.** They use the same standard and should work – please check the result (sample, warnings) and [send feedback](https://github.com/thedivingshellyfish/jellyqda-converter/issues), ideally with a small example file. |
 
 ## Structure
 
@@ -44,8 +52,8 @@ The conversion is a pipeline of three steps:
 | `xml/`    | small DOM helpers (`kids`, `kid`, `attr`, `txt`, `noteRefs`, `parseXml`) |
 | `refi/`   | step 1 – read REFI-QDA: codes, notes, variables, sources, cases, sets |
 | `text/`   | text normalisation (LF, NFC) and conversion of coding positions |
-| `model/`  | step 2 – build the rows of the jellyqda tables |
-| `sqlite/` | step 3 – write a SQLite 3 file without a library |
+| `model/`  | step 2 – build the rows of the jellyqda tables (documents, codes, codings, memos, cases + case members) |
+| `sqlite/` | step 3 – write a SQLite 3 file without a library (table b-trees, and the index b-tree SQLite needs for the UNIQUE case names) |
 | `ui/`     | rendering of the result, download, theme, event wiring |
 | `main.js` | entry point (`init()`), exposes `window.__jq` for testing |
 

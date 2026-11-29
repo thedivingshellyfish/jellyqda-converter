@@ -12,6 +12,7 @@ function render() {
     checkHtml(M) +
     (M.codeRows.length ? "<h4>" + TX.tree + "</h4>" + treeHtml(M.codeRows, M.codingRows) : "") +
     docsHtml(M) +
+    casesHtml(M) +
     (M.codingRows.length ? "<h4>" + TX.sample + '</h4><p class="small muted" style="margin-top:0">' + TX.sampleD + '</p><div id="smp">' + sampleHtml(M) + '</div><button class="btn small" id="again">' + TX.again + "</button>" : "") +
     notesHtml(M);
   $("fname").value = M.outName;

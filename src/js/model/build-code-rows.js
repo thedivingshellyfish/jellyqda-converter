@@ -38,7 +38,7 @@ function buildCodeRows(B) {
     const parentRow = pid ? codeRows[pid - 1] : null;
     const color = normColor(c.color) || (parentRow ? parentRow.color : PALETTE[pal++ % PALETTE.length]);
     const id = codeRows.length + 1;
-    codeRows.push({ id, label: l, parent_id: pid, color, description: c.desc || "", src: c });
+    codeRows.push({ id, label: l, parent_id: pid, color, description: stripMemoCopies(B, c.desc, c.notes) || "", src: c });   // memos come as code memos
     codeId.set(c, id);
   });
   B.codeRows = codeRows;
