@@ -12,4 +12,6 @@ function themeLabel() {
   b.title = t;
   b.setAttribute("aria-label", t);
   b.setAttribute("aria-pressed", String(dark));
+  // browser bar: page colour with a hint of the logo's pink
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#23142a" : "#f5e7f1");
 }
