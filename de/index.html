@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="MAXQDA-, ATLAS.ti- oder NVivo-Projekte (REFI-QDA, .qdpx) in eine jellyqda-Projektdatei umwandeln – komplett im Browser, ohne Upload.">
+<meta name="description" content="Projekte aus QDA-Software (REFI-QDA, .qdpx – z. B. QualCoder, MAXQDA, ATLAS.ti, NVivo) in eine jellyqda-Projektdatei umwandeln – komplett im Browser, ohne Upload.">
 <title>jellyqda Converter</title>
 <link rel="icon" href="../jellyqda-logo.svg" type="image/svg+xml">
 <style>
@@ -451,7 +451,8 @@ body { padding-bottom: 24px; }
   <div class="notice" role="note"><span style="font-size:20px">🔒</span><div class="t"><b data-t="privT"></b><span data-t="privD"></span></div></div>
 
   <section class="panel step"><div class="sn">1</div><div>
-    <h3 data-t="s1"></h3><p data-t="s1d"></p><p class="small muted" data-t="s1x"></p>
+    <h3 data-t="s1"></h3><p data-t="s1d"></p><!-- what is tested and what is not (TX.s1x) – honest, visible, not small print -->
+    <div class="box jq" role="note"><span>🧪</span><div data-t="s1x"></div></div>
   </div></section>
 
   <section class="panel step"><div class="sn">2</div><div style="flex:1;min-width:0">
@@ -479,7 +480,7 @@ body { padding-bottom: 24px; }
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 /* ============================================================
-   jellyqda Converter – REFI-QDA (.qdpx / .qdc, e.g. from MAXQDA) -> .jellyqda
+   jellyqda Converter – REFI-QDA (.qdpx / .qdc from QDA software) -> .jellyqda
    Runs entirely in the browser: reads the ZIP (DecompressionStream) and the
    XML (DOMParser) and writes the SQLite file itself. No libraries, no upload,
    no cookies.
@@ -515,12 +516,12 @@ const LANG = document.documentElement.lang === "de" ? "de" : "en";
  * Keep the set of keys identical to texts-en.js.
  */
 const TEXTS_DE = {
-  title: "jellyqda Converter", tagline: "MAXQDA & Co. → jellyqda, direkt im Browser",
+  title: "jellyqda Converter", tagline: "QDA-Projekte (REFI-QDA) → jellyqda, direkt im Browser",
   other: { href: "../", label: "EN", title: "English version" }, home: "https://thedivingshellyfish.github.io/jellyqda/de/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/de/",
   privT: "Deine Daten bleiben auf deinem Rechner.",
   privD: "Die Umwandlung passiert vollständig in diesem Browser-Tab. Es wird nichts hochgeladen, es gibt keine Cookies und kein Tracking. Du kannst die Seite auch speichern und offline benutzen.",
-  s1: "In MAXQDA exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>). In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
-  s1x: "Funktioniert genauso mit Exporten aus ATLAS.ti, NVivo, QDA Miner und anderen Programmen, die REFI-QDA unterstützen.",
+  s1: "Aus deiner QDA-Software exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>) – das bieten u. a. MAXQDA, ATLAS.ti, NVivo und QualCoder an. In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
+  s1x: "<b>Bisher getestet: jellyqda und QualCoder</b>Bei jeder Änderung prüft ein automatischer Test Exporte aus jellyqda und QualCoder, dazu nachgestellte Varianten (Windows-Zeilenenden, andere Zeichenkodierungen, abweichende Positionszählung). <b style=\"margin-top:6px\">Noch nicht mit echten Dateien getestet: MAXQDA, ATLAS.ti, NVivo</b>Sie nutzen denselben Standard und sollten funktionieren – prüf das Ergebnis aber anhand der Stichprobe und der Hinweise in Schritt 3. Du hast eine Datei aus einem dieser Programme? Eine <a href=\"https://github.com/thedivingshellyfish/jellyqda-converter/issues\">Rückmeldung</a> hilft sehr.",
   s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
   working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
   k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
@@ -534,7 +535,7 @@ const TEXTS_DE = {
   fname: "Dateiname", save: "Als .jellyqda speichern", saved: "Gespeichert ✓",
   nextT: "So geht’s weiter in R",
   nextD: "Lege die Datei in deinen Projektordner und öffne sie wie jedes jellyqda-Projekt. Beim ersten Öffnen ergänzt jellyqda automatisch Indizes und Tabellen.",
-  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
+  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
   resetBtn: "Andere Datei umwandeln",
   w: {
       transel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im Transkript (Zeitmarken-Bereiche) – noch nicht übertragbar.",
@@ -575,12 +576,12 @@ const TEXTS_DE = {
  * Keep the set of keys identical to texts-de.js.
  */
 const TEXTS_EN = {
-  title: "jellyqda Converter", tagline: "MAXQDA & co. → jellyqda, right in your browser",
+  title: "jellyqda Converter", tagline: "QDA projects (REFI-QDA) → jellyqda, right in your browser",
   other: { href: "de/", label: "DE", title: "Deutsche Version" }, home: "https://thedivingshellyfish.github.io/jellyqda/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/",
   privT: "Your data stays on your computer.",
   privD: "The conversion happens entirely in this browser tab. Nothing is uploaded, there are no cookies and no tracking. You can also save the page and use it offline.",
-  s1: "Export from MAXQDA", s1d: "Export your project in the <b>REFI-QDA</b> exchange format (file extension <code>.qdpx</code>). In MAXQDA it is in the project’s export menu as “REFI-QDA Project” (depending on the version under <i>Home</i> or <i>Project → Export</i>). Only the code tree? Then “Code system as REFI-QDA codebook” (<code>.qdc</code>).",
-  s1x: "Works just the same with exports from ATLAS.ti, NVivo, QDA Miner and other programs that support REFI-QDA.",
+  s1: "Export from your QDA software", s1d: "Export your project in the <b>REFI-QDA</b> exchange format (file extension <code>.qdpx</code>) – MAXQDA, ATLAS.ti, NVivo and QualCoder, among others, offer it. In MAXQDA it is in the project’s export menu as “REFI-QDA Project” (depending on the version under <i>Home</i> or <i>Project → Export</i>). Only the code tree? Then “Code system as REFI-QDA codebook” (<code>.qdc</code>).",
+  s1x: "<b>Tested so far: jellyqda and QualCoder</b>With every change, an automated test checks exports from jellyqda and QualCoder, plus simulated variants (Windows line endings, other text encodings, different position counting). <b style=\"margin-top:6px\">Not yet tested with real files: MAXQDA, ATLAS.ti, NVivo</b>They use the same standard and should work – but check the result with the sample and the notes in step 3. Do you have a file from one of these programs? <a href=\"https://github.com/thedivingshellyfish/jellyqda-converter/issues\">Feedback</a> helps a lot.",
   s2: "Drop the file here", drop: "Drag a <b>.qdpx</b> or <b>.qdc</b> file here", or: "or", pick: "Choose file",
   working: "Converting …", s3: "Check & save the result",
   k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
@@ -594,7 +595,7 @@ const TEXTS_EN = {
   fname: "File name", save: "Save as .jellyqda", saved: "Saved ✓",
   nextT: "Next steps in R",
   nextD: "Put the file into your project folder and open it like any jellyqda project. On first opening, jellyqda adds indexes and tables automatically.",
-  nextTips: ["jellyqda not installed yet? The <a href=\"https://thedivingshellyfish.github.io/jellyqda/#install\">install guide</a> shows every step for your system – from R and RStudio to the first opened file.", "Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
+  nextTips: ["jellyqda not installed yet? The <a href=\"https://thedivingshellyfish.github.io/jellyqda/#install\">install guide</a> shows every step for your system – from R and RStudio to the first opened file.", "Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
   resetBtn: "Convert another file",
   w: {
       transel: (n, k) => "“" + n + "”: " + k + " marking(s) in the transcript (time ranges) – can’t be carried over yet.",

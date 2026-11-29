@@ -1,11 +1,19 @@
 # jellyqda Converter
 
-Convert MAXQDA, ATLAS.ti or NVivo projects (REFI-QDA, `.qdpx`) into a [jellyqda](https://github.com/thedivingshellyfish/jellyqda) project file – entirely in your browser, no upload.
+Convert projects from QDA software (REFI-QDA, `.qdpx`) into a [jellyqda](https://github.com/thedivingshellyfish/jellyqda) project file – entirely in your browser, no upload.
 
 - **English:** https://thedivingshellyfish.github.io/jellyqda-converter/
 - **Deutsch:** https://thedivingshellyfish.github.io/jellyqda-converter/de/
 
-Each page is a single, self-contained HTML file without external libraries. Your project data never leaves your computer. *MAXQDA & Co. → jellyqda, komplett im Browser, ohne Upload.*
+Each page is a single, self-contained HTML file without external libraries. Your project data never leaves your computer. *QDA-Projekte → jellyqda, komplett im Browser, ohne Upload.*
+
+## What is tested
+
+| Source | Status |
+|---|---|
+| jellyqda (`qda_export_qdpx()`) | tested automatically on every change (`tests/roundtrip/`), incl. simulated variants: CRLF, byte order marks, UTF-16, Windows-1252, positions counted from 1 with inclusive end |
+| QualCoder (4.x) | tested automatically: real REFI-QDA import/export of QualCoder, both directions; its known export limits are reported by the converter |
+| MAXQDA, ATLAS.ti, NVivo, others | **not yet tested with real files.** They use the same standard and should work – please check the result (sample, warnings) and [send feedback](https://github.com/thedivingshellyfish/jellyqda-converter/issues), ideally with a small example file. |
 
 ## Structure
 

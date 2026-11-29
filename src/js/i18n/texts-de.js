@@ -11,12 +11,12 @@
  * Keep the set of keys identical to texts-en.js.
  */
 const TEXTS_DE = {
-  title: "jellyqda Converter", tagline: "MAXQDA & Co. → jellyqda, direkt im Browser",
+  title: "jellyqda Converter", tagline: "QDA-Projekte (REFI-QDA) → jellyqda, direkt im Browser",
   other: { href: "../", label: "EN", title: "English version" }, home: "https://thedivingshellyfish.github.io/jellyqda/de/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/de/",
   privT: "Deine Daten bleiben auf deinem Rechner.",
   privD: "Die Umwandlung passiert vollständig in diesem Browser-Tab. Es wird nichts hochgeladen, es gibt keine Cookies und kein Tracking. Du kannst die Seite auch speichern und offline benutzen.",
-  s1: "In MAXQDA exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>). In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
-  s1x: "Funktioniert genauso mit Exporten aus ATLAS.ti, NVivo, QDA Miner und anderen Programmen, die REFI-QDA unterstützen.",
+  s1: "Aus deiner QDA-Software exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>) – das bieten u. a. MAXQDA, ATLAS.ti, NVivo und QualCoder an. In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
+  s1x: "<b>Bisher getestet: jellyqda und QualCoder</b>Bei jeder Änderung prüft ein automatischer Test Exporte aus jellyqda und QualCoder, dazu nachgestellte Varianten (Windows-Zeilenenden, andere Zeichenkodierungen, abweichende Positionszählung). <b style=\"margin-top:6px\">Noch nicht mit echten Dateien getestet: MAXQDA, ATLAS.ti, NVivo</b>Sie nutzen denselben Standard und sollten funktionieren – prüf das Ergebnis aber anhand der Stichprobe und der Hinweise in Schritt 3. Du hast eine Datei aus einem dieser Programme? Eine <a href=\"https://github.com/thedivingshellyfish/jellyqda-converter/issues\">Rückmeldung</a> hilft sehr.",
   s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
   working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
   k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
@@ -30,7 +30,7 @@ const TEXTS_DE = {
   fname: "Dateiname", save: "Als .jellyqda speichern", saved: "Gespeichert ✓",
   nextT: "So geht’s weiter in R",
   nextD: "Lege die Datei in deinen Projektordner und öffne sie wie jedes jellyqda-Projekt. Beim ersten Öffnen ergänzt jellyqda automatisch Indizes und Tabellen.",
-  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
+  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
   resetBtn: "Andere Datei umwandeln",
   w: {
       transel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im Transkript (Zeitmarken-Bereiche) – noch nicht übertragbar.",
