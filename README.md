@@ -67,6 +67,14 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 Edit only the files in `src/`, then run `build.py` and commit the generated pages as well.
 `build.py` stops with an error if a file under `src/js/` is missing from `JS_FILES` (or vice versa).
 
+## Test
+
+`tests/roundtrip/run.sh` exports a jellyqda project as `.qdpx` (plus CRLF, BOM,
+UTF-16, Windows-1252, MAXQDA-style and optionally QualCoder variants), converts
+it back with the built page and compares everything with the original – see
+[tests/roundtrip/README.md](tests/roundtrip/README.md). CI runs it in
+`.github/workflows/roundtrip.yml`.
+
 ## Deploy
 
 `.github/workflows/pages.yml` builds and publishes the site to GitHub Pages on every push to `main`.

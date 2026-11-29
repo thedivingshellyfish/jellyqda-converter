@@ -1,0 +1,184 @@
+# tests/roundtrip/compare.R
+#
+# Step 4 of the round-trip test: compare every converted project with the
+# original jellyqda project.
+#
+#   Rscript compare.R <workdir>
+#
+# For each <workdir>/converted/<variant>.jellyqda:
+#   - open it with jellyqda (qda_open adds indexes/tables – proves that
+#     jellyqda accepts the file) and read codings through the public API
+#   - compare it table by table with <workdir>/original.jellyqda
+#
+# What REFI-QDA can't carry and is therefore *expected* to differ (not
+# checked strictly):
+#   - row ids (the converter numbers codes in tree order)
+#   - anchor / coding rule: exported into the code description
+#   - paraphrase / generalisation: exported into the coding comment
+#   - memo titles: the export names untitled memos by their kind
+#   - cases: become document variables ("Fall"/"Case")
+#   - the export's project description becomes an extra project memo
+#
+# Variants that went through another program additionally lose what that
+# program drops; those checks are listed in KNOWN_LOSSES and reported as
+# LOSS (with the reason) instead of FAIL.
+#
+# Writes <workdir>/report.tsv and prints a summary. Exit status 1 if any
+# check failed.
+
+suppressPackageStartupMessages(library(jellyqda))
+args <- commandArgs(trailingOnly = TRUE)
+wd <- normalizePath(args[1])
+
+q <- function(db, sql) DBI::dbGetQuery(db, sql)
+trim <- function(x) gsub("\\s+", " ", trimws(ifelse(is.na(x), "", x)))
+
+# code id -> "Parent / Child" path (labels with whitespace squashed, as the
+# converter does)
+code_paths <- function(codes) {
+  lab <- setNames(trim(codes$label), codes$id); par <- setNames(codes$parent_id, codes$id)
+  path <- function(id) if (is.na(par[[as.character(id)]])) lab[[as.character(id)]] else paste(path(par[[as.character(id)]]), "/", lab[[as.character(id)]])
+  setNames(vapply(codes$id, path, ""), codes$id)
+}
+
+read_project <- function(file) {
+  db <- DBI::dbConnect(RSQLite::SQLite(), file, flags = RSQLite::SQLITE_RO)
+  on.exit(DBI::dbDisconnect(db))
+  src <- q(db, "SELECT id, name, frozen_text, meta_json FROM sources ORDER BY id")
+  codes <- q(db, "SELECT id, label, parent_id, color, description, anchor, coding_rule FROM codes")
+  cp <- code_paths(codes)
+  sname <- setNames(src$name, src$id)
+  cods <- q(db, "SELECT source_id, code_id, start, end, memo, paraphrase, generalization FROM codings")
+  cods$doc <- sname[as.character(cods$source_id)]; cods$code <- cp[as.character(cods$code_id)]
+  ftext <- setNames(src$frozen_text, src$id)
+  cods$text <- substr(ftext[as.character(cods$source_id)], cods$start, cods$end)
+  memos <- q(db, "SELECT kind, text_, source_id, code_id, start, end FROM memos")
+  memos$doc <- ifelse(is.na(memos$source_id), "", sname[as.character(memos$source_id)])
+  memos$code <- ifelse(is.na(memos$code_id), "", cp[as.character(memos$code_id)])
+  vars <- lapply(src$meta_json, function(j) unlist(jsonlite::fromJSON(j)$variables))
+  names(vars) <- src$name
+  list(src = src, codes = codes, cp = cp, cods = cods, memos = memos, vars = vars)
+}
+
+key_cod <- function(d) paste(d$doc, d$code, d$start, d$end, sep = " | ")
+key_memo <- function(d) paste(d$kind, d$doc, d$code, ifelse(is.na(d$start), "", d$start), ifelse(is.na(d$end), "", d$end), trim(d$text_), sep = " | ")
+contains_all <- function(hay, needles) all(vapply(needles[nzchar(needles)], function(n) grepl(n, hay, fixed = TRUE), TRUE))
+
+# What QualCoder 4.x drops on its REFI-QDA import/export (checked in its
+# exported project.qde, not a converter issue):
+qualcoder_losses <- c(
+  "codes: colours" = "QualCoder maps colours to its own palette",
+  "memos: document/code/project memos present" = "QualCoder reads a <NoteRef> in a TextSource as annotation; document, code and project notes are not exported again",
+  "memos: same number per kind" = "see document/code/project memos",
+  "cases: members marked with case variable" = "QualCoder exports cases without <SourceRef>"
+)
+KNOWN_LOSSES <- list(qualcoder = qualcoder_losses, qualcoder_maxqda_endings = qualcoder_losses)
+
+results <- list()
+add <- function(variant, check, ok, detail = "") {
+  loss <- KNOWN_LOSSES[[variant]][check]
+  result <- if (ok) "PASS" else if (!is.null(loss) && !is.na(loss)) "LOSS" else "FAIL"
+  if (result == "LOSS") detail <- paste0(loss, if (nzchar(detail)) paste0(" (", substr(detail, 1, 200), ")") else "")
+  results[[length(results) + 1]] <<- data.frame(variant = variant, check = check, result = result, detail = detail)
+}
+
+# Step 0: did jellyqda itself import every input file, without keeping a
+# byte order mark? (frozen.tsv from make_project.R)
+frozen <- read.delim(file.path(wd, "frozen.tsv"), stringsAsFactors = FALSE)
+not_ok <- frozen$name[frozen$import != "ok"]
+add("jellyqda import", "all input files imported", !length(not_ok),
+    paste(sprintf("%s: %s", not_ok, frozen$import[frozen$import != "ok"]), collapse = "; "))
+bom <- frozen$name[frozen$first %in% "U+FEFF"]
+add("jellyqda import", "no byte order mark in frozen texts", !length(bom), paste(bom, collapse = ", "))
+
+O <- read_project(file.path(wd, "original.jellyqda"))
+
+for (f in sort(list.files(file.path(wd, "converted"), "\\.jellyqda$", full.names = TRUE))) {
+  v <- sub("\\.jellyqda$", "", basename(f))
+  work <- tempfile(fileext = ".jellyqda"); file.copy(f, work)
+
+  # 0. jellyqda opens the file and its API works on it
+  opened <- tryCatch({ suppressMessages(qda_open(work)); n <- nrow(qda_codings()); qda_close(); n }, error = function(e) conditionMessage(e))
+  add(v, "qda_open + qda_codings()", is.numeric(opened) && opened == nrow(O$cods),
+      if (is.numeric(opened)) sprintf("%d codings via API", opened) else opened)
+  C <- read_project(f)
+
+  # 1. documents: same names, same frozen text (character for character)
+  same_names <- setequal(O$src$name, C$src$name)
+  add(v, "documents: names", same_names, paste(setdiff(O$src$name, C$src$name), collapse = ", "))
+  bad <- O$src$name[!((O$src$frozen_text == C$src$frozen_text[match(O$src$name, C$src$name)]) %in% TRUE)]
+  diffs <- vapply(bad, function(n) {
+    a <- O$src$frozen_text[O$src$name == n]; b <- C$src$frozen_text[C$src$name == n]
+    if (!length(b)) return(paste(n, "missing"))
+    ca <- utf8ToInt(a); cb <- utf8ToInt(b); k <- which(ca[seq_len(min(length(ca), length(cb)))] != cb[seq_len(min(length(ca), length(cb)))])[1]
+    sprintf("%s: %d vs %d chars, first difference at %s (U+%04X vs U+%04X)", n, length(ca), length(cb),
+            if (is.na(k)) "end" else k, if (is.na(k)) 0L else ca[k], if (is.na(k)) 0L else cb[k])
+  }, "")
+  add(v, "documents: frozen text identical", !length(bad), paste(diffs, collapse = "; "))
+
+  # 2. code tree: same paths, colours, guideline in the description
+  add(v, "codes: same tree", setequal(O$cp, C$cp), paste(c(setdiff(O$cp, C$cp), setdiff(C$cp, O$cp)), collapse = ", "))
+  col_bad <- O$cp[!((toupper(O$codes$color) == toupper(C$codes$color[match(O$cp, C$cp)])) %in% TRUE)]
+  add(v, "codes: colours", !length(col_bad), paste(col_bad, collapse = ", "))
+  guide_bad <- O$cp[!vapply(seq_len(nrow(O$codes)), function(i) {
+    cd <- C$codes$description[match(O$cp[i], C$cp)]
+    !is.na(cd) && contains_all(cd, trim(c(O$codes$description[i], O$codes$anchor[i], O$codes$coding_rule[i])))
+  }, TRUE)]
+  add(v, "codes: definition/anchor/rule kept in description", !length(guide_bad), paste(guide_bad, collapse = ", "))
+
+  # 3. codings: same (document, code, start, end) – the core of the round trip
+  ko <- key_cod(O$cods); kc <- key_cod(C$cods)
+  miss <- setdiff(ko, kc); extra <- setdiff(kc, ko)
+  add(v, "codings: same positions", !length(miss) && !length(extra) && length(ko) == length(kc),
+      sprintf("%d original, %d converted, %d missing, %d extra%s", length(ko), length(kc), length(miss), length(extra),
+              if (length(miss)) paste0("; e.g. missing: ", miss[1], if (length(extra)) paste0(" / extra: ", extra[1]) else "") else ""))
+  # same positions are not enough: the marked text must be the same too
+  # (a text that lost a leading character keeps the numbers but shifts the content)
+  to <- paste(O$cods$doc, O$cods$code, O$cods$text, sep = " | "); tc <- paste(C$cods$doc, C$cods$code, C$cods$text, sep = " | ")
+  tmiss <- setdiff(to, tc)
+  add(v, "codings: same marked text", !length(tmiss) && length(to) == length(tc),
+      if (length(tmiss)) sprintf("%d differ, e.g. %s", length(tmiss), substr(tmiss[1], 1, 120)) else "")
+  memo_bad <- which(!vapply(seq_len(nrow(O$cods)), function(i) {
+    j <- match(ko[i], kc); !is.na(j) && contains_all(C$cods$memo[j], trim(c(O$cods$memo[i], O$cods$paraphrase[i], O$cods$generalization[i])))
+  }, TRUE))
+  add(v, "codings: comment/paraphrase/generalisation kept", !length(memo_bad), if (length(memo_bad)) ko[memo_bad[1]] else "")
+
+  # 4. memos: every original memo exists with the same kind, attachment, text
+  # passage memos: same document and position; the text may carry the
+  # title in front ("Title: text"), as other programs merge both
+  pas_o <- O$memos[O$memos$kind == "passage", ]; pas_c <- C$memos[C$memos$kind == "passage", ]
+  pas_bad <- which(!vapply(seq_len(nrow(pas_o)), function(i) any(
+    pas_c$doc == pas_o$doc[i] & pas_c$start %in% pas_o$start[i] & pas_c$end %in% pas_o$end[i] &
+      vapply(pas_c$text_, function(t) grepl(trim(pas_o$text_[i]), trim(t), fixed = TRUE), TRUE)), TRUE))
+  add(v, "memos: passage memos at the same place", !length(pas_bad),
+      paste(key_memo(pas_o[pas_bad, ]), collapse = "; "))
+  rest <- O$memos$kind != "passage"
+  mo <- key_memo(O$memos[rest, ]); mc <- key_memo(C$memos)
+  add(v, "memos: document/code/project memos present", all(mo %in% mc), paste(setdiff(mo, mc), collapse = "; "))
+  # per kind the same number of memos; "project" may have one more (the
+  # export's project description)
+  no <- table(factor(O$memos$kind, c("project", "document", "code", "passage")))
+  nc <- table(factor(C$memos$kind, c("project", "document", "code", "passage")))
+  okn <- all(nc[-1] == no[-1]) && nc[["project"]] - no[["project"]] %in% 0:1
+  add(v, "memos: same number per kind", okn, paste(sprintf("%s %d→%d", names(no), no, nc), collapse = ", "))
+
+  # 5. variables: every original document variable kept (cases add more)
+  var_bad <- unlist(lapply(names(O$vars), function(n) {
+    o <- O$vars[[n]]; c <- C$vars[[n]]
+    k <- names(o)[is.null(c) | is.na(c[names(o)]) | c[names(o)] != o]
+    if (length(k)) paste0(n, ": ", paste(k, collapse = ","))
+  }))
+  add(v, "variables: document variables kept", !length(var_bad), paste(var_bad, collapse = "; "))
+  cases <- vapply(C$vars, function(x) "Person 1" %in% x, TRUE)
+  add(v, "cases: members marked with case variable", sum(cases) == 2, paste(names(cases)[cases], collapse = ", "))
+}
+
+R <- do.call(rbind, results)
+write.table(R, file.path(wd, "report.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+for (v in unique(R$variant)) {
+  r <- R[R$variant == v, ]
+  cat(sprintf("\n%-26s %d/%d passed%s\n", v, sum(r$result == "PASS"), nrow(r),
+              if (any(r$result == "LOSS")) sprintf(", %d known loss(es) of the other program", sum(r$result == "LOSS")) else ""))
+  for (i in which(r$result != "PASS")) cat(sprintf("   %s %s\n        %s\n", r$result[i], r$check[i], substr(r$detail[i], 1, 400)))
+}
+quit(status = if (any(R$result == "FAIL")) 1 else 0)
