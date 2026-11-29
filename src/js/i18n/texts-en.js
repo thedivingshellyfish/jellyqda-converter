@@ -22,14 +22,14 @@ const TEXTS_EN = {
   k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
   origin: "Origin", tree: "Code tree", docs: "Documents", docCod: (n) => n + (n === 1 ? " coding" : " codings"), docChars: (n) => n.toLocaleString("en-GB") + " characters",
   sample: "Sample: are the markings right?", sampleD: "Randomly chosen codings with their marked text. If the excerpts fit the code, the positions were carried over correctly.",
-  again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored by MAXQDA.",
-  checkNone: "MAXQDA didn’t include text excerpts – please check the sample by hand.",
+  again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored in the file.",
+  checkNone: "The file has no text excerpts to compare – please check the sample by hand.",
   checkShift: (h) => "Note: positions were counted " + h + " and have been adjusted automatically.",
   warnT: "What was not carried over", noWarn: "Everything carried over – no notes.",
   fname: "File name", save: "Save as .jellyqda", saved: "Saved ✓",
   nextT: "Next steps in R",
   nextD: "Put the file into your project folder and open it like any jellyqda project. On first opening, jellyqda adds indexes and tables automatically.",
-  nextTips: ["Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
+  nextTips: ["jellyqda not installed yet? The <a href=\"https://thedivingshellyfish.github.io/jellyqda/#install\">install guide</a> shows every step for your system – from R and RStudio to the first opened file.", "Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
   resetBtn: "Convert another file",
   w: {
       transel: (n, k) => "“" + n + "”: " + k + " marking(s) in the transcript (time ranges) – can’t be carried over yet.",
@@ -48,5 +48,5 @@ const TEXTS_EN = {
   shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
   unexpected: "Unexpected error: ", defaultName: "project",
   vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
-  noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Switch light/dark"
+  noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Dive: dark theme", themeSurface: "Surface: light theme"
 };

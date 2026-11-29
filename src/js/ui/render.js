@@ -15,6 +15,7 @@ function render() {
     (M.codingRows.length ? "<h4>" + TX.sample + '</h4><p class="small muted" style="margin-top:0">' + TX.sampleD + '</p><div id="smp">' + sampleHtml(M) + '</div><button class="btn small" id="again">' + TX.again + "</button>" : "") +
     notesHtml(M);
   $("fname").value = M.outName;
+  $("rcode").textContent = rSnippet(outName());   // step 4 shows the real file name
   $("step3").hidden = false;
   $("step4").hidden = false;
   const again = $("again");

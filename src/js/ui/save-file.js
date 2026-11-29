@@ -4,11 +4,11 @@
  * Uses the name from the input field (".jellyqda" is appended if missing),
  * triggers the download via a temporary object URL, shows "Saved ✓" on the
  * button for 2 s and puts the matching R code into step 4.
+ * The file name comes from ui/out-name.js.
  */
 function saveFile() {
   if (!STATE.result) return;
-  let n = $("fname").value.trim() || STATE.result.M.outName;
-  if (!/\.jellyqda$/i.test(n)) n += ".jellyqda";
+  const n = outName();
   const url = URL.createObjectURL(new Blob([STATE.result.bytes], { type: "application/vnd.sqlite3" }));
   const a = document.createElement("a");
   a.href = url; a.download = n;

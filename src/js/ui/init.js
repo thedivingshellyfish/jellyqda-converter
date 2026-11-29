@@ -8,11 +8,12 @@ function init() {
   applyTexts();
   const ol = $("langlink");
   ol.href = TX.other.href; ol.textContent = TX.other.label; ol.title = TX.other.title;
-  $("themebtn").setAttribute("aria-label", TX.theme);
+  themeLabel();
   $("themebtn").onclick = toggleTheme;
   STATE.saveLabel = $("save").innerHTML;
   bindFileInput();
   $("save").onclick = saveFile;
+  $("fname").oninput = () => { $("rcode").textContent = rSnippet(outName()); };
   $("reset").onclick = resetView;
   $("rcode").textContent = rSnippet(TX.defaultName + ".jellyqda");
 }

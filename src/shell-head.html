@@ -55,6 +55,28 @@ code, pre, .mono { font-family: ui-monospace, "SF Mono", "Roboto Mono", "Cascadi
 .top .grow { flex: 1; min-width: 0; }
 .iconbtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: inline-grid; place-items: center; cursor: pointer; flex: none; color: var(--text2); }
 .iconbtn svg { width: 20px; height: 20px; }
+/* Theme button = the diving jellyfish, taken from jellyqda drift & play
+   (same in the jellyqda app, its website and the assistant). Light: it
+   floats near the surface; dark: it turns over and dives into deep blue
+   water. Pure CSS on data-theme, so ui/toggle-theme.js only changes the label. */
+.divebtn { padding: 0; overflow: hidden; }
+.iconbtn.divebtn svg { width: 38px; height: 38px; }
+.divebtn .tw { fill: #bfeaf7; transition: fill .6s; }
+.divebtn .tbell { fill: #fff; stroke: #4c3fb0; stroke-width: 2; }
+.divebtn .ttent { stroke: #7a6ee0; stroke-width: 3; fill: none; stroke-linecap: round; }
+.divebtn .teye { fill: #4c3fb0; }
+.divebtn .tbubs circle { fill: none; stroke: #2a9ac6; stroke-width: 1.4; animation: tbub 2.6s linear infinite; }
+.divebtn .tbubs circle:nth-child(2) { animation-delay: -.9s; }
+.divebtn .tbubs circle:nth-child(3) { animation-delay: -1.7s; }
+@keyframes tbub { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+.divebtn .tj { transform-box: view-box; transform-origin: 32px 32px; transition: transform .8s cubic-bezier(.5,-0.3,.4,1.4); transform: translateY(-3px); }
+.divebtn .tj-in { animation: tjswim 1.6s ease-in-out infinite; transform-box: view-box; transform-origin: 32px 32px; }
+@keyframes tjswim { 50% { transform: translateY(-2.5px) scale(1.04, .96); } }
+:root:not([data-theme="light"]) .divebtn .tj { transform: translateY(4px) rotate(180deg); }
+:root:not([data-theme="light"]) .divebtn .tw { fill: #0b2a4a; }
+:root:not([data-theme="light"]) .divebtn .tbubs circle { stroke: #6fc6ef; }
+:root:not([data-theme="light"]) .divebtn .tbell { fill: #e8e4ff; }
+@media (prefers-reduced-motion: reduce) { .divebtn .tbubs circle, .divebtn .tj-in { animation: none; } .divebtn .tj, .divebtn .tw { transition: none; } }
 .pagehead { display: flex; align-items: center; gap: 10px; margin: 2px 0 16px; }
 .pagehead h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .pagehead .sub { color: var(--muted); font-size: 13px; }

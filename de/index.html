@@ -55,6 +55,28 @@ code, pre, .mono { font-family: ui-monospace, "SF Mono", "Roboto Mono", "Cascadi
 .top .grow { flex: 1; min-width: 0; }
 .iconbtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: inline-grid; place-items: center; cursor: pointer; flex: none; color: var(--text2); }
 .iconbtn svg { width: 20px; height: 20px; }
+/* Theme button = the diving jellyfish, taken from jellyqda drift & play
+   (same in the jellyqda app, its website and the assistant). Light: it
+   floats near the surface; dark: it turns over and dives into deep blue
+   water. Pure CSS on data-theme, so ui/toggle-theme.js only changes the label. */
+.divebtn { padding: 0; overflow: hidden; }
+.iconbtn.divebtn svg { width: 38px; height: 38px; }
+.divebtn .tw { fill: #bfeaf7; transition: fill .6s; }
+.divebtn .tbell { fill: #fff; stroke: #4c3fb0; stroke-width: 2; }
+.divebtn .ttent { stroke: #7a6ee0; stroke-width: 3; fill: none; stroke-linecap: round; }
+.divebtn .teye { fill: #4c3fb0; }
+.divebtn .tbubs circle { fill: none; stroke: #2a9ac6; stroke-width: 1.4; animation: tbub 2.6s linear infinite; }
+.divebtn .tbubs circle:nth-child(2) { animation-delay: -.9s; }
+.divebtn .tbubs circle:nth-child(3) { animation-delay: -1.7s; }
+@keyframes tbub { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+.divebtn .tj { transform-box: view-box; transform-origin: 32px 32px; transition: transform .8s cubic-bezier(.5,-0.3,.4,1.4); transform: translateY(-3px); }
+.divebtn .tj-in { animation: tjswim 1.6s ease-in-out infinite; transform-box: view-box; transform-origin: 32px 32px; }
+@keyframes tjswim { 50% { transform: translateY(-2.5px) scale(1.04, .96); } }
+:root:not([data-theme="light"]) .divebtn .tj { transform: translateY(4px) rotate(180deg); }
+:root:not([data-theme="light"]) .divebtn .tw { fill: #0b2a4a; }
+:root:not([data-theme="light"]) .divebtn .tbubs circle { stroke: #6fc6ef; }
+:root:not([data-theme="light"]) .divebtn .tbell { fill: #e8e4ff; }
+@media (prefers-reduced-motion: reduce) { .divebtn .tbubs circle, .divebtn .tj-in { animation: none; } .divebtn .tj, .divebtn .tw { transition: none; } }
 .pagehead { display: flex; align-items: center; gap: 10px; margin: 2px 0 16px; }
 .pagehead h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .pagehead .sub { color: var(--muted); font-size: 13px; }
@@ -422,7 +444,8 @@ body { padding-bottom: 24px; }
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><rect width="64" height="64" rx="18" fill="url(#gl)"/><path d="M16 32c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z" fill="#fff"/><path d="M22 37c0 6-3 8-3 12M28 37c0 6 2 8 0 13M36 37c0 6-2 8 0 13M42 37c0 6 3 8 3 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="27" cy="27" r="2.3" fill="#4c3fb0"/><circle cx="37" cy="27" r="2.3" fill="#4c3fb0"/><path d="M29.5 30.5q2.5 2 5 0" stroke="#4c3fb0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
     <div class="grow"><h1 data-t="title"></h1><p data-t="tagline"></p></div>
     <a class="iconbtn langbtn" id="langlink" href="#"></a>
-    <button class="iconbtn" id="themebtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <!-- theme button: the diving jellyfish (as in jellyqda, the assistant and drift & play); CSS .divebtn in shell-head.html -->
+    <button class="iconbtn divebtn" id="themebtn" type="button"><svg class="dive" viewBox="0 0 64 64" aria-hidden="true"><rect class="tw" x="2" y="2" width="60" height="60" rx="16"/><g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/><circle cx="46" cy="56" r="1.5"/></g><g class="tj"><g class="tj-in"><path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/><path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/><circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/></g></g></svg></button>
   </div>
 
   <div class="notice" role="note"><span style="font-size:20px">🔒</span><div class="t"><b data-t="privT"></b><span data-t="privD"></span></div></div>
@@ -503,14 +526,14 @@ const TEXTS_DE = {
   k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
   origin: "Herkunft", tree: "Codebaum", docs: "Dokumente", docCod: (n) => n + (n === 1 ? " Coding" : " Codings"), docChars: (n) => n.toLocaleString("de-DE") + " Zeichen",
   sample: "Stichprobe: Stimmen die Markierungen?", sampleD: "Zufällig ausgewählte Codings mit dem markierten Text. Wenn die Ausschnitte zum Code passen, sind die Positionen richtig übernommen.",
-  again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem MAXQDA-Ausschnitt überein.",
-  checkNone: "MAXQDA hat keine Textausschnitte mitgeliefert – bitte die Stichprobe von Hand prüfen.",
+  again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem mitgelieferten Ausschnitt überein.",
+  checkNone: "Die Datei enthält keine Textausschnitte zum Vergleichen – bitte die Stichprobe von Hand prüfen.",
   checkShift: (h) => "Hinweis: Die Positionen waren " + h + " gezählt und wurden automatisch angepasst.",
   warnT: "Was nicht übernommen wurde", noWarn: "Alles übernommen – keine Hinweise.",
   fname: "Dateiname", save: "Als .jellyqda speichern", saved: "Gespeichert ✓",
   nextT: "So geht’s weiter in R",
   nextD: "Lege die Datei in deinen Projektordner und öffne sie wie jedes jellyqda-Projekt. Beim ersten Öffnen ergänzt jellyqda automatisch Indizes und Tabellen.",
-  nextTips: ["Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
+  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
   resetBtn: "Andere Datei umwandeln",
   w: {
       transel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im Transkript (Zeitmarken-Bereiche) – noch nicht übertragbar.",
@@ -529,7 +552,7 @@ const TEXTS_DE = {
   shift: { lf: "ohne Wagenrücklauf (CR) in den Zeilenumbrüchen", from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
   unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
   vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
-  noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Hell/Dunkel umschalten"
+  noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Abtauchen: dunkles Design", themeSurface: "Auftauchen: helles Design"
 };
 
 // ---- src/js/i18n/texts-en.js
@@ -557,14 +580,14 @@ const TEXTS_EN = {
   k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
   origin: "Origin", tree: "Code tree", docs: "Documents", docCod: (n) => n + (n === 1 ? " coding" : " codings"), docChars: (n) => n.toLocaleString("en-GB") + " characters",
   sample: "Sample: are the markings right?", sampleD: "Randomly chosen codings with their marked text. If the excerpts fit the code, the positions were carried over correctly.",
-  again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored by MAXQDA.",
-  checkNone: "MAXQDA didn’t include text excerpts – please check the sample by hand.",
+  again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored in the file.",
+  checkNone: "The file has no text excerpts to compare – please check the sample by hand.",
   checkShift: (h) => "Note: positions were counted " + h + " and have been adjusted automatically.",
   warnT: "What was not carried over", noWarn: "Everything carried over – no notes.",
   fname: "File name", save: "Save as .jellyqda", saved: "Saved ✓",
   nextT: "Next steps in R",
   nextD: "Put the file into your project folder and open it like any jellyqda project. On first opening, jellyqda adds indexes and tables automatically.",
-  nextTips: ["Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
+  nextTips: ["jellyqda not installed yet? The <a href=\"https://thedivingshellyfish.github.io/jellyqda/#install\">install guide</a> shows every step for your system – from R and RStudio to the first opened file.", "Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
   resetBtn: "Convert another file",
   w: {
       transel: (n, k) => "“" + n + "”: " + k + " marking(s) in the transcript (time ranges) – can’t be carried over yet.",
@@ -583,7 +606,7 @@ const TEXTS_EN = {
   shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
   unexpected: "Unexpected error: ", defaultName: "project",
   vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
-  noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Switch light/dark"
+  noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Dive: dark theme", themeSurface: "Surface: light theme"
 };
 
 // ---- src/js/i18n/tx.js
@@ -2378,6 +2401,7 @@ function render() {
     (M.codingRows.length ? "<h4>" + TX.sample + '</h4><p class="small muted" style="margin-top:0">' + TX.sampleD + '</p><div id="smp">' + sampleHtml(M) + '</div><button class="btn small" id="again">' + TX.again + "</button>" : "") +
     notesHtml(M);
   $("fname").value = M.outName;
+  $("rcode").textContent = rSnippet(outName());   // step 4 shows the real file name
   $("step3").hidden = false;
   $("step4").hidden = false;
   const again = $("again");
@@ -2424,6 +2448,23 @@ function rSnippet(fileName) {
   return 'library(jellyqda)\nqda_open("' + fileName + '")\nqda_app()';
 }
 
+// ---- src/js/ui/out-name.js
+/**
+ * ui/out-name.js – the file name from the input field, as it will be saved.
+ *
+ * ".jellyqda" is appended if missing; an empty field falls back to the
+ * suggested name of the conversion. Used by saving (ui/save-file.js) and
+ * by the R code in step 4, which follows the field while typing, so the
+ * snippet always opens the file that will actually be downloaded.
+ *
+ * @returns {string}
+ */
+function outName() {
+  let n = $("fname").value.trim() || (STATE.result ? STATE.result.M.outName : TX.defaultName);
+  if (!/\.jellyqda$/i.test(n)) n += ".jellyqda";
+  return n;
+}
+
 // ---- src/js/ui/save-file.js
 /**
  * ui/save-file.js – download the generated .jellyqda file.
@@ -2431,11 +2472,11 @@ function rSnippet(fileName) {
  * Uses the name from the input field (".jellyqda" is appended if missing),
  * triggers the download via a temporary object URL, shows "Saved ✓" on the
  * button for 2 s and puts the matching R code into step 4.
+ * The file name comes from ui/out-name.js.
  */
 function saveFile() {
   if (!STATE.result) return;
-  let n = $("fname").value.trim() || STATE.result.M.outName;
-  if (!/\.jellyqda$/i.test(n)) n += ".jellyqda";
+  const n = outName();
   const url = URL.createObjectURL(new Blob([STATE.result.bytes], { type: "application/vnd.sqlite3" }));
   const a = document.createElement("a");
   a.href = url; a.download = n;
@@ -2471,15 +2512,34 @@ function loadTheme() {
  *
  * Only the `theme` field of the shared storage object is changed, other
  * fields (written by the jellyqda assistant) are kept.
+ * The jellyfish button dives / surfaces by CSS; here only its label follows.
  */
 function toggleTheme() {
   const th = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", th);
+  themeLabel();
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     s.theme = th;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
   } catch (e) { /* storage blocked: the choice just isn't remembered */ }
+}
+
+// ---- src/js/ui/theme-label.js
+/**
+ * ui/theme-label.js – tooltip and screen-reader label of the theme button.
+ *
+ * The button is the diving jellyfish: its label says what a click will do
+ * ("Dive: dark theme" in light mode, "Surface: light theme" in dark mode).
+ * Called on page load (ui/init.js) and after every switch
+ * (ui/toggle-theme.js).
+ */
+function themeLabel() {
+  const dark = document.documentElement.getAttribute("data-theme") !== "light";
+  const b = $("themebtn"), t = dark ? TX.themeSurface : TX.themeDive;
+  b.title = t;
+  b.setAttribute("aria-label", t);
+  b.setAttribute("aria-pressed", String(dark));
 }
 
 // ---- src/js/ui/apply-texts.js
@@ -2538,11 +2598,12 @@ function init() {
   applyTexts();
   const ol = $("langlink");
   ol.href = TX.other.href; ol.textContent = TX.other.label; ol.title = TX.other.title;
-  $("themebtn").setAttribute("aria-label", TX.theme);
+  themeLabel();
   $("themebtn").onclick = toggleTheme;
   STATE.saveLabel = $("save").innerHTML;
   bindFileInput();
   $("save").onclick = saveFile;
+  $("fname").oninput = () => { $("rcode").textContent = rSnippet(outName()); };
   $("reset").onclick = resetView;
   $("rcode").textContent = rSnippet(TX.defaultName + ".jellyqda");
 }
