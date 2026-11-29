@@ -12,11 +12,49 @@ Each page is a single, self-contained HTML file without external libraries. Your
 ```
 src/
   shell-head.html      HTML head + shared CSS (only the part up to </style> is used)
-  converter-body.html  converter-specific CSS + page markup
-  converter.js         texts (EN/DE) and conversion logic (.qdpx → .jellyqda)
+  converter-body.html  converter-specific CSS + page markup (element ids used by src/js/ui)
+  js/                  the converter script – one function per file, see below
 build.py               builds index.html (EN) and de/index.html (DE)
 index.html             generated – do not edit by hand
 de/index.html          generated – do not edit by hand
+```
+
+### JavaScript (`src/js/`)
+
+Every function lives in its own file, named after the function
+(`readProject` → `refi/read-project.js`). Each file starts with an English
+comment explaining what it does, its parameters and where it is used.
+
+The files are **plain scripts, not ES modules**: `build.py` concatenates them in
+the order of its `JS_FILES` list into one strict-mode IIFE, so they all share one
+scope. New files must be added to `JS_FILES` – the build fails otherwise.
+
+The conversion is a pipeline of three steps:
+
+```
+.qdpx / .qdc ──readProject──▶ P ──buildModel──▶ M ──sqliteBytes──▶ .jellyqda
+             (refi/)            (model/, text/)   (sqlite/)
+```
+
+| Folder    | Contents |
+|-----------|----------|
+| `core/`   | page language (`LANG`), user-facing errors (`fail`) |
+| `i18n/`   | all texts in German and English, active dictionary `TX` |
+| `zip/`    | minimal ZIP reader (index, inflate via `DecompressionStream`, text decoding) |
+| `xml/`    | small DOM helpers (`kids`, `kid`, `attr`, `txt`, `noteRefs`, `parseXml`) |
+| `refi/`   | step 1 – read REFI-QDA: codes, notes, variables, sources, cases, sets |
+| `text/`   | text normalisation (LF, NFC) and conversion of coding positions |
+| `model/`  | step 2 – build the rows of the jellyqda tables |
+| `sqlite/` | step 3 – write a SQLite 3 file without a library |
+| `ui/`     | rendering of the result, download, theme, event wiring |
+| `main.js` | entry point (`init()`), exposes `window.__jq` for testing |
+
+For debugging in the browser console:
+
+```js
+const P = await __jq.readProject(file);        // file: a File object
+const M = await __jq.buildModel(P, file.name);
+const bytes = __jq.sqliteBytes(M);
 ```
 
 ## Develop
@@ -27,6 +65,15 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 ```
 
 Edit only the files in `src/`, then run `build.py` and commit the generated pages as well.
+`build.py` stops with an error if a file under `src/js/` is missing from `JS_FILES` (or vice versa).
+
+## Test
+
+`tests/roundtrip/run.sh` exports a jellyqda project as `.qdpx` (plus CRLF, BOM,
+UTF-16, Windows-1252, MAXQDA-style and optionally QualCoder variants), converts
+it back with the built page and compares everything with the original – see
+[tests/roundtrip/README.md](tests/roundtrip/README.md). CI runs it in
+`.github/workflows/roundtrip.yml`.
 
 ## Deploy
 

@@ -1,7 +1,8 @@
-# Projekt- und Interviewdaten nie committen
+# Never commit project or interview data
 *.jellyqda
 *.jellyqda-journal
 *.zip
 .DS_Store
 __pycache__/
 _site/
+node_modules/

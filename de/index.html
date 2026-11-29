@@ -55,6 +55,28 @@ code, pre, .mono { font-family: ui-monospace, "SF Mono", "Roboto Mono", "Cascadi
 .top .grow { flex: 1; min-width: 0; }
 .iconbtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: inline-grid; place-items: center; cursor: pointer; flex: none; color: var(--text2); }
 .iconbtn svg { width: 20px; height: 20px; }
+/* Theme button = the diving jellyfish, taken from jellyqda drift & play
+   (same in the jellyqda app, its website and the assistant). Light: it
+   floats near the surface; dark: it turns over and dives into deep blue
+   water. Pure CSS on data-theme, so ui/toggle-theme.js only changes the label. */
+.divebtn { padding: 0; overflow: hidden; }
+.iconbtn.divebtn svg { width: 38px; height: 38px; }
+.divebtn .tw { fill: #bfeaf7; transition: fill .6s; }
+.divebtn .tbell { fill: #fff; stroke: #4c3fb0; stroke-width: 2; }
+.divebtn .ttent { stroke: #7a6ee0; stroke-width: 3; fill: none; stroke-linecap: round; }
+.divebtn .teye { fill: #4c3fb0; }
+.divebtn .tbubs circle { fill: none; stroke: #2a9ac6; stroke-width: 1.4; animation: tbub 2.6s linear infinite; }
+.divebtn .tbubs circle:nth-child(2) { animation-delay: -.9s; }
+.divebtn .tbubs circle:nth-child(3) { animation-delay: -1.7s; }
+@keyframes tbub { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+.divebtn .tj { transform-box: view-box; transform-origin: 32px 32px; transition: transform .8s cubic-bezier(.5,-0.3,.4,1.4); transform: translateY(-3px); }
+.divebtn .tj-in { animation: tjswim 1.6s ease-in-out infinite; transform-box: view-box; transform-origin: 32px 32px; }
+@keyframes tjswim { 50% { transform: translateY(-2.5px) scale(1.04, .96); } }
+:root:not([data-theme="light"]) .divebtn .tj { transform: translateY(4px) rotate(180deg); }
+:root:not([data-theme="light"]) .divebtn .tw { fill: #0b2a4a; }
+:root:not([data-theme="light"]) .divebtn .tbubs circle { stroke: #6fc6ef; }
+:root:not([data-theme="light"]) .divebtn .tbell { fill: #e8e4ff; }
+@media (prefers-reduced-motion: reduce) { .divebtn .tbubs circle, .divebtn .tj-in { animation: none; } .divebtn .tj, .divebtn .tw { transition: none; } }
 .pagehead { display: flex; align-items: center; gap: 10px; margin: 2px 0 16px; }
 .pagehead h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .pagehead .sub { color: var(--muted); font-size: 13px; }
@@ -422,7 +444,8 @@ body { padding-bottom: 24px; }
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><rect width="64" height="64" rx="18" fill="url(#gl)"/><path d="M16 32c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z" fill="#fff"/><path d="M22 37c0 6-3 8-3 12M28 37c0 6 2 8 0 13M36 37c0 6-2 8 0 13M42 37c0 6 3 8 3 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="27" cy="27" r="2.3" fill="#4c3fb0"/><circle cx="37" cy="27" r="2.3" fill="#4c3fb0"/><path d="M29.5 30.5q2.5 2 5 0" stroke="#4c3fb0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
     <div class="grow"><h1 data-t="title"></h1><p data-t="tagline"></p></div>
     <a class="iconbtn langbtn" id="langlink" href="#"></a>
-    <button class="iconbtn" id="themebtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <!-- theme button: the diving jellyfish (as in jellyqda, the assistant and drift & play); CSS .divebtn in shell-head.html -->
+    <button class="iconbtn divebtn" id="themebtn" type="button"><svg class="dive" viewBox="0 0 64 64" aria-hidden="true"><rect class="tw" x="2" y="2" width="60" height="60" rx="16"/><g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/><circle cx="46" cy="56" r="1.5"/></g><g class="tj"><g class="tj-in"><path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/><path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/><circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/></g></g></svg></button>
   </div>
 
   <div class="notice" role="note"><span style="font-size:20px">🔒</span><div class="t"><b data-t="privT"></b><span data-t="privD"></span></div></div>
@@ -456,237 +479,664 @@ body { padding-bottom: 24px; }
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 /* ============================================================
-   jellyqda Converter – REFI-QDA (.qdpx / .qdc, z. B. aus MAXQDA) -> .jellyqda
-   Läuft komplett im Browser: ZIP lesen (DecompressionStream), XML (DOMParser),
-   SQLite-Datei selbst schreiben. Keine Bibliotheken, kein Upload, keine Cookies.
+   jellyqda Converter – REFI-QDA (.qdpx / .qdc, e.g. from MAXQDA) -> .jellyqda
+   Runs entirely in the browser: reads the ZIP (DecompressionStream) and the
+   XML (DOMParser) and writes the SQLite file itself. No libraries, no upload,
+   no cookies.
+   GENERATED by build.py from src/js/ – edit the files there, not this page.
+   Each section below starts with a "// ---- src/js/<file>" marker.
    ============================================================ */
 (function () {
 "use strict";
+
+// ---- src/js/core/lang.js
+/**
+ * core/lang.js – page language.
+ *
+ * build.py writes the same script into index.html (lang="en") and
+ * de/index.html (lang="de"). Everything language-specific is derived from
+ * the <html lang> attribute, so there is only one code base.
+ *
+ * @type {"de"|"en"}
+ */
 const LANG = document.documentElement.lang === "de" ? "de" : "en";
 
-/* ---------- 1. Texte ---------- */
-const TX = {
-  de: {
-    title: "jellyqda Converter", tagline: "MAXQDA & Co. → jellyqda, direkt im Browser",
-    other: { href: "../", label: "EN", title: "English version" }, home: "https://thedivingshellyfish.github.io/jellyqda/de/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/de/",
-    privT: "Deine Daten bleiben auf deinem Rechner.",
-    privD: "Die Umwandlung passiert vollständig in diesem Browser-Tab. Es wird nichts hochgeladen, es gibt keine Cookies und kein Tracking. Du kannst die Seite auch speichern und offline benutzen.",
-    s1: "In MAXQDA exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>). In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
-    s1x: "Funktioniert genauso mit Exporten aus ATLAS.ti, NVivo, QDA Miner und anderen Programmen, die REFI-QDA unterstützen.",
-    s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
-    working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
-    k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
-    origin: "Herkunft", tree: "Codebaum", docs: "Dokumente", docCod: (n) => n + (n === 1 ? " Coding" : " Codings"), docChars: (n) => n.toLocaleString("de-DE") + " Zeichen",
-    sample: "Stichprobe: Stimmen die Markierungen?", sampleD: "Zufällig ausgewählte Codings mit dem markierten Text. Wenn die Ausschnitte zum Code passen, sind die Positionen richtig übernommen.",
-    again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem MAXQDA-Ausschnitt überein.",
-    checkNone: "MAXQDA hat keine Textausschnitte mitgeliefert – bitte die Stichprobe von Hand prüfen.",
-    checkShift: (h) => "Hinweis: Die Positionen waren " + h + " gezählt und wurden automatisch angepasst.",
-    warnT: "Was nicht übernommen wurde", noWarn: "Alles übernommen – keine Hinweise.",
-    fname: "Dateiname", save: "Als .jellyqda speichern", saved: "Gespeichert ✓",
-    nextT: "So geht’s weiter in R",
-    nextD: "Lege die Datei in deinen Projektordner und öffne sie wie jedes jellyqda-Projekt. Beim ersten Öffnen ergänzt jellyqda automatisch Indizes und Tabellen.",
-    nextTips: ["Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
-    resetBtn: "Andere Datei umwandeln",
-    w: {
-      notzip: "Das ist keine gültige .qdpx-Datei (kein ZIP-Archiv).", zip64: "Sehr große ZIP-Archive (ZIP64) werden noch nicht unterstützt.", noqde: "Im Archiv fehlt die Projektbeschreibung project.qde.",
-      xml: "Die XML-Datei ist fehlerhaft und kann nicht gelesen werden.", method: "Unbekannte Komprimierung im ZIP-Archiv.", nodecomp: "Dein Browser kann keine ZIP-Dateien entpacken. Bitte einen aktuellen Chrome, Edge, Firefox oder Safari verwenden.",
-      wrongtype: "Bitte eine .qdpx- oder .qdc-Datei wählen.",
-      pic: (n) => "Bild „" + n + "“ übersprungen (jellyqda kann nur Text).", media: (n) => "Audio/Video „" + n + "“ übersprungen – nur ein vorhandenes Transkript wird übernommen.",
-      notext: (n) => "„" + n + "“ hat keinen Text im Export und wurde übersprungen.", pdfsel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im PDF-Layout (Koordinaten) – nicht übertragbar.",
-      outside: (n, k) => "„" + n + "“: " + k + " Markierung(en) außerhalb des Textes übersprungen.", nocode: (k) => k + " Coding(s) verweisen auf unbekannte Codes und wurden übersprungen.",
-      dup: (a, b) => "Doppelter Code-Name „" + a + "“ umbenannt in „" + b + "“.", memo: "Ein Hauptcode hieß „Memo“ und wurde in „Memo (MAXQDA)“ umbenannt (jellyqda reserviert diesen Namen).",
-      slash: (a) => "„/“ im Code-Namen „" + a + "“ ersetzt (jellyqda trennt Pfade mit „ / “).", bom: "Byte-Order-Mark am Textanfang entfernt.",
-      links: (k) => k + " Verknüpfung(en) zwischen Elementen (Links) gibt es in jellyqda nicht.", graphs: (k) => k + " Map(s)/Grafik(en) übersprungen.",
-      notesel: (k) => k + " Markierung(en) innerhalb von Memos übersprungen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
-      enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
-    },
-    vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
-    noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Hell/Dunkel umschalten"
+// ---- src/js/i18n/texts-de.js
+/**
+ * i18n/texts-de.js – all user-visible German texts of the converter.
+ *
+ * Keys are looked up in two ways:
+ *   - from HTML: elements with data-t="key" get the value as innerHTML
+ *     (see ui/apply-texts.js). Arrays become <li> lists.
+ *   - from JS: via the TX object (see i18n/tx.js), e.g. TX.w.notzip.
+ * Values are functions when a text needs numbers or names inserted.
+ * TX.w.* are the warnings/errors listed under "What was not carried over".
+ *
+ * Keep the set of keys identical to texts-en.js.
+ */
+const TEXTS_DE = {
+  title: "jellyqda Converter", tagline: "MAXQDA & Co. → jellyqda, direkt im Browser",
+  other: { href: "../", label: "EN", title: "English version" }, home: "https://thedivingshellyfish.github.io/jellyqda/de/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/de/",
+  privT: "Deine Daten bleiben auf deinem Rechner.",
+  privD: "Die Umwandlung passiert vollständig in diesem Browser-Tab. Es wird nichts hochgeladen, es gibt keine Cookies und kein Tracking. Du kannst die Seite auch speichern und offline benutzen.",
+  s1: "In MAXQDA exportieren", s1d: "Exportiere dein Projekt im Austauschformat <b>REFI-QDA</b> (Dateiendung <code>.qdpx</code>). In MAXQDA findest du das im Export-Menü des Projekts als „REFI-QDA-Projekt“ (je nach Version unter <i>Start</i> bzw. <i>Projekt → Exportieren</i>). Nur den Codebaum? Dann „Codesystem als REFI-QDA-Codebuch“ (<code>.qdc</code>).",
+  s1x: "Funktioniert genauso mit Exporten aus ATLAS.ti, NVivo, QDA Miner und anderen Programmen, die REFI-QDA unterstützen.",
+  s2: "Datei hier ablegen", drop: "<b>.qdpx</b> oder <b>.qdc</b> hierher ziehen", or: "oder", pick: "Datei auswählen",
+  working: "Wird umgewandelt …", s3: "Ergebnis prüfen & speichern",
+  k: ["Dokumente", "Codes", "Codings", "Memos", "Variablen"],
+  origin: "Herkunft", tree: "Codebaum", docs: "Dokumente", docCod: (n) => n + (n === 1 ? " Coding" : " Codings"), docChars: (n) => n.toLocaleString("de-DE") + " Zeichen",
+  sample: "Stichprobe: Stimmen die Markierungen?", sampleD: "Zufällig ausgewählte Codings mit dem markierten Text. Wenn die Ausschnitte zum Code passen, sind die Positionen richtig übernommen.",
+  again: "Neue Stichprobe", check: "Positions-Check", checkOk: (a, b) => "Bei " + a + " von " + b + " prüfbaren Markierungen stimmt der Text mit dem mitgelieferten Ausschnitt überein.",
+  checkNone: "Die Datei enthält keine Textausschnitte zum Vergleichen – bitte die Stichprobe von Hand prüfen.",
+  checkShift: (h) => "Hinweis: Die Positionen waren " + h + " gezählt und wurden automatisch angepasst.",
+  warnT: "Was nicht übernommen wurde", noWarn: "Alles übernommen – keine Hinweise.",
+  fname: "Dateiname", save: "Als .jellyqda speichern", saved: "Gespeichert ✓",
+  nextT: "So geht’s weiter in R",
+  nextD: "Lege die Datei in deinen Projektordner und öffne sie wie jedes jellyqda-Projekt. Beim ersten Öffnen ergänzt jellyqda automatisch Indizes und Tabellen.",
+  nextTips: ["jellyqda noch nicht installiert? Die <a href=\"https://thedivingshellyfish.github.io/jellyqda/de/#install\">Installationsanleitung</a> zeigt jeden Schritt für dein System – von R und RStudio bis zur ersten geöffneten Datei.", "Interviews mit Zeitmarken? In der App bei <b>Dokumente</b> „Segmente neu einteilen“ → <b>Sprecherwechsel</b> wählen.", "Behalte den MAXQDA-Export als Original auf – der Import steht im jellyqda-Protokoll (<code>qda_export(\"audit\")</code>).", "Prüfe ein paar Stellen direkt in der App, bevor du weiterarbeitest."],
+  resetBtn: "Andere Datei umwandeln",
+  w: {
+      transel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im Transkript (Zeitmarken-Bereiche) – noch nicht übertragbar.",
+    notzip: "Das ist keine gültige .qdpx-Datei (kein ZIP-Archiv).", zip64: "Sehr große ZIP-Archive (ZIP64) werden noch nicht unterstützt.", noqde: "Im Archiv fehlt die Projektbeschreibung project.qde.",
+    xml: "Die XML-Datei ist fehlerhaft und kann nicht gelesen werden.", method: "Unbekannte Komprimierung im ZIP-Archiv.", nodecomp: "Dein Browser kann keine ZIP-Dateien entpacken. Bitte einen aktuellen Chrome, Edge, Firefox oder Safari verwenden.",
+    wrongtype: "Bitte eine .qdpx- oder .qdc-Datei wählen.",
+    pic: (n) => "Bild „" + n + "“ übersprungen (jellyqda kann nur Text).", media: (n) => "Audio/Video „" + n + "“ übersprungen – nur ein vorhandenes Transkript wird übernommen.",
+    notext: (n) => "„" + n + "“ hat keinen Text im Export und wurde übersprungen.", pdfsel: (n, k) => "„" + n + "“: " + k + " Markierung(en) im PDF-Layout (Koordinaten) – nicht übertragbar.",
+    outside: (n, k) => "„" + n + "“: " + k + " Markierung(en) außerhalb des Textes übersprungen.", nocode: (k) => k + " Coding(s) verweisen auf unbekannte Codes und wurden übersprungen.",
+    dup: (a, b) => "Doppelter Code-Name „" + a + "“ umbenannt in „" + b + "“.", memo: "Ein Hauptcode hieß „Memo“ und wurde in „Memo (MAXQDA)“ umbenannt (jellyqda reserviert diesen Namen).",
+    slash: (a) => "„/“ im Code-Namen „" + a + "“ ersetzt (jellyqda trennt Pfade mit „ / “).", bom: "Byte-Order-Mark am Textanfang entfernt.",
+    links: (k) => k + " Verknüpfung(en) zwischen Elementen (Links) gibt es in jellyqda nicht.", graphs: (k) => k + " Map(s)/Grafik(en) übersprungen.",
+    notesel: (k) => k + " Markierung(en) innerhalb von Memos übersprungen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
+    enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
   },
-  en: {
-    title: "jellyqda Converter", tagline: "MAXQDA & co. → jellyqda, right in your browser",
-    other: { href: "de/", label: "DE", title: "Deutsche Version" }, home: "https://thedivingshellyfish.github.io/jellyqda/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/",
-    privT: "Your data stays on your computer.",
-    privD: "The conversion happens entirely in this browser tab. Nothing is uploaded, there are no cookies and no tracking. You can also save the page and use it offline.",
-    s1: "Export from MAXQDA", s1d: "Export your project in the <b>REFI-QDA</b> exchange format (file extension <code>.qdpx</code>). In MAXQDA it is in the project’s export menu as “REFI-QDA Project” (depending on the version under <i>Home</i> or <i>Project → Export</i>). Only the code tree? Then “Code system as REFI-QDA codebook” (<code>.qdc</code>).",
-    s1x: "Works just the same with exports from ATLAS.ti, NVivo, QDA Miner and other programs that support REFI-QDA.",
-    s2: "Drop the file here", drop: "Drag a <b>.qdpx</b> or <b>.qdc</b> file here", or: "or", pick: "Choose file",
-    working: "Converting …", s3: "Check & save the result",
-    k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
-    origin: "Origin", tree: "Code tree", docs: "Documents", docCod: (n) => n + (n === 1 ? " coding" : " codings"), docChars: (n) => n.toLocaleString("en-GB") + " characters",
-    sample: "Sample: are the markings right?", sampleD: "Randomly chosen codings with their marked text. If the excerpts fit the code, the positions were carried over correctly.",
-    again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored by MAXQDA.",
-    checkNone: "MAXQDA didn’t include text excerpts – please check the sample by hand.",
-    checkShift: (h) => "Note: positions were counted " + h + " and have been adjusted automatically.",
-    warnT: "What was not carried over", noWarn: "Everything carried over – no notes.",
-    fname: "File name", save: "Save as .jellyqda", saved: "Saved ✓",
-    nextT: "Next steps in R",
-    nextD: "Put the file into your project folder and open it like any jellyqda project. On first opening, jellyqda adds indexes and tables automatically.",
-    nextTips: ["Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
-    resetBtn: "Convert another file",
-    w: {
-      notzip: "This is not a valid .qdpx file (not a ZIP archive).", zip64: "Very large ZIP archives (ZIP64) are not supported yet.", noqde: "The archive has no project description project.qde.",
-      xml: "The XML file is broken and can’t be read.", method: "Unknown compression in the ZIP archive.", nodecomp: "Your browser can’t unpack ZIP files. Please use a current Chrome, Edge, Firefox or Safari.",
-      wrongtype: "Please choose a .qdpx or .qdc file.",
-      pic: (n) => "Image “" + n + "” skipped (jellyqda handles text only).", media: (n) => "Audio/video “" + n + "” skipped – only an existing transcript is carried over.",
-      notext: (n) => "“" + n + "” has no text in the export and was skipped.", pdfsel: (n, k) => "“" + n + "”: " + k + " marking(s) in the PDF layout (coordinates) – can’t be carried over.",
-      outside: (n, k) => "“" + n + "”: " + k + " marking(s) outside the text skipped.", nocode: (k) => k + " coding(s) refer to unknown codes and were skipped.",
-      dup: (a, b) => "Duplicate code name “" + a + "” renamed to “" + b + "”.", memo: "A top-level code was called “Memo” and was renamed to “Memo (MAXQDA)” (jellyqda reserves this name).",
-      slash: (a) => "Replaced “/” in the code name “" + a + "” (jellyqda separates paths with “ / ”).", bom: "Removed a byte order mark at the start of a text.",
-      links: (k) => k + " link(s) between items – jellyqda has no links.", graphs: (k) => k + " map(s)/graph(s) skipped.",
-      notesel: (k) => k + " marking(s) inside memos skipped.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
-      enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
-    },
-    vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
-    noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', theme: "Switch light/dark"
-  }
-}[LANG];
+  shift: { lf: "ohne Wagenrücklauf (CR) in den Zeilenumbrüchen", from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
+  unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
+  vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
+  noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Abtauchen: dunkles Design", themeSurface: "Auftauchen: helles Design"
+};
 
-/* ---------- 2. ZIP lesen ---------- */
-const fail = (msg) => { const e = new Error(msg); e.user = true; return e; };
+// ---- src/js/i18n/texts-en.js
+/**
+ * i18n/texts-en.js – all user-visible English texts of the converter.
+ *
+ * Keys are looked up in two ways:
+ *   - from HTML: elements with data-t="key" get the value as innerHTML
+ *     (see ui/apply-texts.js). Arrays become <li> lists.
+ *   - from JS: via the TX object (see i18n/tx.js), e.g. TX.w.notzip.
+ * Values are functions when a text needs numbers or names inserted.
+ * TX.w.* are the warnings/errors listed under "What was not carried over".
+ *
+ * Keep the set of keys identical to texts-de.js.
+ */
+const TEXTS_EN = {
+  title: "jellyqda Converter", tagline: "MAXQDA & co. → jellyqda, right in your browser",
+  other: { href: "de/", label: "DE", title: "Deutsche Version" }, home: "https://thedivingshellyfish.github.io/jellyqda/", assistant: "https://thedivingshellyfish.github.io/jellyqda-assistant/",
+  privT: "Your data stays on your computer.",
+  privD: "The conversion happens entirely in this browser tab. Nothing is uploaded, there are no cookies and no tracking. You can also save the page and use it offline.",
+  s1: "Export from MAXQDA", s1d: "Export your project in the <b>REFI-QDA</b> exchange format (file extension <code>.qdpx</code>). In MAXQDA it is in the project’s export menu as “REFI-QDA Project” (depending on the version under <i>Home</i> or <i>Project → Export</i>). Only the code tree? Then “Code system as REFI-QDA codebook” (<code>.qdc</code>).",
+  s1x: "Works just the same with exports from ATLAS.ti, NVivo, QDA Miner and other programs that support REFI-QDA.",
+  s2: "Drop the file here", drop: "Drag a <b>.qdpx</b> or <b>.qdc</b> file here", or: "or", pick: "Choose file",
+  working: "Converting …", s3: "Check & save the result",
+  k: ["Documents", "Codes", "Codings", "Memos", "Variables"],
+  origin: "Origin", tree: "Code tree", docs: "Documents", docCod: (n) => n + (n === 1 ? " coding" : " codings"), docChars: (n) => n.toLocaleString("en-GB") + " characters",
+  sample: "Sample: are the markings right?", sampleD: "Randomly chosen codings with their marked text. If the excerpts fit the code, the positions were carried over correctly.",
+  again: "New sample", check: "Position check", checkOk: (a, b) => "For " + a + " of " + b + " checkable markings the text matches the excerpt stored in the file.",
+  checkNone: "The file has no text excerpts to compare – please check the sample by hand.",
+  checkShift: (h) => "Note: positions were counted " + h + " and have been adjusted automatically.",
+  warnT: "What was not carried over", noWarn: "Everything carried over – no notes.",
+  fname: "File name", save: "Save as .jellyqda", saved: "Saved ✓",
+  nextT: "Next steps in R",
+  nextD: "Put the file into your project folder and open it like any jellyqda project. On first opening, jellyqda adds indexes and tables automatically.",
+  nextTips: ["jellyqda not installed yet? The <a href=\"https://thedivingshellyfish.github.io/jellyqda/#install\">install guide</a> shows every step for your system – from R and RStudio to the first opened file.", "Interviews with timestamps? In the app under <b>Documents</b>, choose “Re-segment” → <b>speaker turns</b>.", "Keep the MAXQDA export as your original – the import is recorded in the jellyqda audit trail (<code>qda_export(\"audit\")</code>).", "Check a few passages in the app before you carry on."],
+  resetBtn: "Convert another file",
+  w: {
+      transel: (n, k) => "“" + n + "”: " + k + " marking(s) in the transcript (time ranges) – can’t be carried over yet.",
+    notzip: "This is not a valid .qdpx file (not a ZIP archive).", zip64: "Very large ZIP archives (ZIP64) are not supported yet.", noqde: "The archive has no project description project.qde.",
+    xml: "The XML file is broken and can’t be read.", method: "Unknown compression in the ZIP archive.", nodecomp: "Your browser can’t unpack ZIP files. Please use a current Chrome, Edge, Firefox or Safari.",
+    wrongtype: "Please choose a .qdpx or .qdc file.",
+    pic: (n) => "Image “" + n + "” skipped (jellyqda handles text only).", media: (n) => "Audio/video “" + n + "” skipped – only an existing transcript is carried over.",
+    notext: (n) => "“" + n + "” has no text in the export and was skipped.", pdfsel: (n, k) => "“" + n + "”: " + k + " marking(s) in the PDF layout (coordinates) – can’t be carried over.",
+    outside: (n, k) => "“" + n + "”: " + k + " marking(s) outside the text skipped.", nocode: (k) => k + " coding(s) refer to unknown codes and were skipped.",
+    dup: (a, b) => "Duplicate code name “" + a + "” renamed to “" + b + "”.", memo: "A top-level code was called “Memo” and was renamed to “Memo (MAXQDA)” (jellyqda reserves this name).",
+    slash: (a) => "Replaced “/” in the code name “" + a + "” (jellyqda separates paths with “ / ”).", bom: "Removed a byte order mark at the start of a text.",
+    links: (k) => k + " link(s) between items – jellyqda has no links.", graphs: (k) => k + " map(s)/graph(s) skipped.",
+    notesel: (k) => k + " marking(s) inside memos skipped.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
+    enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
+  },
+  shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
+  unexpected: "Unexpected error: ", defaultName: "project",
+  vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
+  noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Dive: dark theme", themeSurface: "Surface: light theme"
+};
+
+// ---- src/js/i18n/tx.js
+/**
+ * i18n/tx.js – the active text dictionary.
+ *
+ * TX holds the texts of the current page language (see core/lang.js).
+ * Every module reads user-visible strings from TX, never from literals,
+ * so that EN and DE stay in sync. Texts live in texts-de.js / texts-en.js.
+ */
+const TX = LANG === "de" ? TEXTS_DE : TEXTS_EN;
+
+// ---- src/js/core/fail.js
+/**
+ * core/fail.js – create an error meant for the user.
+ *
+ * Errors created here carry `user = true`. ui/handle-file.js shows their
+ * message as is; any other error is shown with an "Unexpected error" prefix.
+ * Use it with `throw fail(TX.w.something)`.
+ *
+ * @param {string} msg  translated message (normally from TX.w)
+ * @returns {Error}
+ */
+function fail(msg) {
+  const e = new Error(msg);
+  e.user = true;
+  return e;
+}
+
+// ---- src/js/zip/unzip-index.js
+/**
+ * zip/unzip-index.js – read the table of contents of a ZIP archive (.qdpx).
+ *
+ * Minimal ZIP reader without libraries: finds the "end of central directory"
+ * record, walks the central directory and records where the (still
+ * compressed) data of each file is. Nothing is decompressed here – that
+ * happens lazily in zip/unzip-entry.js.
+ *
+ * Not supported: ZIP64 (archives > 4 GB / > 65535 entries), encryption,
+ * multi-disk archives.
+ *
+ * @param {ArrayBuffer} buf  the whole archive
+ * @returns {Map<string, {name: string, method: number, data: Uint8Array}>}
+ *   Keys are lower-cased paths without a leading "./" (lookups are
+ *   case-insensitive); `name` keeps the original spelling, `method` is the
+ *   ZIP compression method (0 = stored, 8 = deflate), `data` the raw bytes.
+ * @throws user error (core/fail.js) if the file is not a readable ZIP.
+ */
 function unzipIndex(buf) {
   const u8 = new Uint8Array(buf), dv = new DataView(buf);
+
+  // The EOCD record (signature 0x06054b50) sits at the very end, followed by
+  // an optional comment of up to 65535 bytes – so search backwards.
   let eocd = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
   if (eocd < 0) throw fail(TX.w.notzip);
-  const n = dv.getUint16(eocd + 10, true);
-  let off = dv.getUint32(eocd + 16, true);
+
+  const n = dv.getUint16(eocd + 10, true);   // number of entries
+  let off = dv.getUint32(eocd + 16, true);   // offset of the central directory
   if (off === 0xffffffff || n === 0xffff) throw fail(TX.w.zip64);
+
   const dec = new TextDecoder("utf-8"), files = new Map();
   for (let k = 0; k < n; k++) {
+    // Central directory file header (signature 0x02014b50)
     if (dv.getUint32(off, true) !== 0x02014b50) throw fail(TX.w.notzip);
     const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
-    const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true), lho = dv.getUint32(off + 42, true);
+    const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true);
+    const clen = dv.getUint16(off + 32, true), lho = dv.getUint32(off + 42, true);
     const name = dec.decode(u8.subarray(off + 46, off + 46 + nlen)).replace(/\\/g, "/");
     off += 46 + nlen + elen + clen;
-    if (name.endsWith("/")) continue;
+    if (name.endsWith("/")) continue;         // directory entry
+
+    // The data starts after the *local* header, whose name/extra lengths
+    // may differ from the central directory – so read them from there.
     const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
     files.set(name.toLowerCase().replace(/^\.\//, ""), { name, method, data: u8.subarray(start, start + csize) });
   }
   return files;
 }
+
+// ---- src/js/zip/unzip-entry.js
+/**
+ * zip/unzip-entry.js – decompress one ZIP entry.
+ *
+ * Uses the browser's built-in DecompressionStream("deflate-raw"), so no
+ * inflate implementation is shipped.
+ *
+ * @param {{method: number, data: Uint8Array}} e  entry from unzipIndex()
+ * @returns {Promise<Uint8Array>} the uncompressed bytes
+ * @throws user error for unknown methods or very old browsers.
+ */
 async function unzipEntry(e) {
-  if (e.method === 0) return e.data;
-  if (e.method !== 8) throw fail(TX.w.method);
+  if (e.method === 0) return e.data;          // stored (no compression)
+  if (e.method !== 8) throw fail(TX.w.method); // only deflate is supported
   if (typeof DecompressionStream === "undefined") throw fail(TX.w.nodecomp);
   const s = new Blob([e.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
+
+// ---- src/js/zip/decode-text.js
+/**
+ * zip/decode-text.js – turn the bytes of a source text into a string.
+ *
+ * REFI-QDA requires UTF-8, but real exports sometimes contain UTF-16 (with
+ * byte order mark) or legacy Windows-1252 files. Order of attempts:
+ *   1. UTF-16 LE/BE if a BOM says so,
+ *   2. strict UTF-8,
+ *   3. Windows-1252 as fallback – this adds a warning to `notes`, because
+ *      umlauts may be wrong.
+ *
+ * @param {Uint8Array} bytes
+ * @param {string} name     document name, used in the warning
+ * @param {string[]} notes  warning list, appended to on fallback
+ * @returns {string}
+ */
 function decodeText(bytes, name, notes) {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2));
   if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes.subarray(2));
-  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-  catch (e) { notes.push(TX.w.enc(name)); return new TextDecoder("windows-1252").decode(bytes); }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch (e) {
+    notes.push(TX.w.enc(name));
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
 }
 
-/* ---------- 3. REFI-QDA lesen ---------- */
-const kids = (el, name) => el ? Array.from(el.children).filter((c) => c.localName === name) : [];
-const kid = (el, name) => kids(el, name)[0] || null;
-const desc = (el, name) => el ? Array.from(el.getElementsByTagNameNS("*", name)) : [];
-const txt = (el) => el ? el.textContent.trim() : "";
-const attr = (el, a) => el && el.hasAttribute(a) ? el.getAttribute(a) : null;
+// ---- src/js/xml/kids.js
+/**
+ * xml/kids.js – direct child elements with a given local name.
+ *
+ * REFI-QDA files use XML namespaces; comparing `localName` ignores the
+ * prefix. Only direct children are returned (not grandchildren), which
+ * matters for nested <Code> elements.
+ *
+ * @param {Element|null} el   parent (null is allowed and gives [])
+ * @param {string} name       local element name, e.g. "Code"
+ * @returns {Element[]}
+ */
+function kids(el, name) {
+  return el ? Array.from(el.children).filter((c) => c.localName === name) : [];
+}
 
-async function readProject(file) {
-  const notes = [];
+// ---- src/js/xml/kid.js
+/**
+ * xml/kid.js – first direct child element with a given local name.
+ *
+ * @param {Element|null} el
+ * @param {string} name
+ * @returns {Element|null}
+ */
+function kid(el, name) {
+  return kids(el, name)[0] || null;
+}
+
+// ---- src/js/xml/txt.js
+/**
+ * xml/txt.js – trimmed text content of an element.
+ *
+ * @param {Element|null} el
+ * @returns {string} "" for a missing element
+ */
+function txt(el) {
+  return el ? el.textContent.trim() : "";
+}
+
+// ---- src/js/xml/attr.js
+/**
+ * xml/attr.js – value of an attribute, or null if element/attribute missing.
+ *
+ * @param {Element|null} el
+ * @param {string} a  attribute name
+ * @returns {string|null}
+ */
+function attr(el, a) {
+  return el && el.hasAttribute(a) ? el.getAttribute(a) : null;
+}
+
+// ---- src/js/xml/note-refs.js
+/**
+ * xml/note-refs.js – GUIDs of all <NoteRef> children of an element.
+ *
+ * In REFI-QDA, memos ("Notes") are stored once under <Notes> and attached to
+ * projects, codes, sources and selections by <NoteRef targetGUID="…"/>.
+ *
+ * @param {Element|null} el
+ * @returns {(string|null)[]}
+ */
+function noteRefs(el) {
+  return kids(el, "NoteRef").map((r) => attr(r, "targetGUID"));
+}
+
+// ---- src/js/xml/parse-xml.js
+/**
+ * xml/parse-xml.js – parse an XML string into a DOM document.
+ *
+ * A leading UTF-8 byte order mark is removed first; DOMParser does not
+ * throw on broken XML but returns a <parsererror> document, which is turned
+ * into a user error here.
+ *
+ * @param {string} s
+ * @returns {Document}
+ */
+function parseXml(s) {
+  // the BOM is written as an escape: an invisible character in the source is easily lost
+  const d = new DOMParser().parseFromString(s.replace(/^\uFEFF/, ""), "application/xml");
+  if (d.getElementsByTagName("parsererror").length) throw fail(TX.w.xml);
+  return d;
+}
+
+// ---- src/js/refi/load-project-document.js
+/**
+ * refi/load-project-document.js – open the chosen file and parse its XML.
+ *
+ * Accepted inputs:
+ *   - .qdpx / .zip : REFI-QDA project = ZIP with project.qde + sources/…
+ *   - .qdc         : REFI-QDA codebook (code tree only, plain XML)
+ *   - .qde / .xml  : a bare project.qde without sources
+ *
+ * @param {File} file
+ * @returns {Promise<{doc: Document, zip: Map|null}>}
+ *   `zip` is the archive index (zip/unzip-index.js) or null for plain XML;
+ *   it is needed later to read the source texts.
+ */
+async function loadProjectDocument(file) {
   const lower = file.name.toLowerCase();
-  let doc, zip = null;
-  const parseXml = (s) => {
-    const d = new DOMParser().parseFromString(s.replace(/^﻿/, ""), "application/xml");
-    if (d.getElementsByTagName("parsererror").length) throw fail(TX.w.xml);
-    return d;
-  };
+
   if (lower.endsWith(".qdc") || lower.endsWith(".qde") || lower.endsWith(".xml")) {
-    doc = parseXml(await file.text());
-  } else if (lower.endsWith(".qdpx") || lower.endsWith(".zip")) {
-    zip = unzipIndex(await file.arrayBuffer());
+    return { doc: parseXml(await file.text()), zip: null };
+  }
+
+  if (lower.endsWith(".qdpx") || lower.endsWith(".zip")) {
+    const zip = unzipIndex(await file.arrayBuffer());
+    // Normally "project.qde" at the root; otherwise take the first *.qde.
     let qde = zip.get("project.qde");
     if (!qde) for (const [k, v] of zip) if (k.endsWith(".qde")) { qde = v; break; }
     if (!qde) throw fail(TX.w.noqde);
-    doc = parseXml(new TextDecoder("utf-8").decode(await unzipEntry(qde)));
-  } else throw fail(TX.w.wrongtype);
+    return { doc: parseXml(new TextDecoder("utf-8").decode(await unzipEntry(qde))), zip };
+  }
 
-  const root = doc.documentElement;
-  const readInternal = async (path, name) => {
-    if (!path || !zip) return null;
-    const m = /^internal:\/\/(.+)$/i.exec(path);
-    const rel = (m ? "sources/" + m[1] : path.replace(/^[a-z]+:\/\//i, "")).toLowerCase();
-    const e = zip.get(rel) || zip.get(rel.replace(/^sources\//, "")) || [...zip.entries()].find(([k]) => k.endsWith("/" + rel.split("/").pop()))?.[1];
-    return e ? decodeText(await unzipEntry(e), name, notes) : null;
-  };
+  throw fail(TX.w.wrongtype);
+}
 
-  // Codes (Baum)
-  const codes = [];
-  const codeByGuid = new Map();
-  const walk = (el, parent) => kids(el, "Code").forEach((c) => {
-    const o = { guid: attr(c, "guid"), name: attr(c, "name") || TX.noname, color: attr(c, "color"), desc: txt(kid(c, "Description")), parent, notes: kids(c, "NoteRef").map((r) => attr(r, "targetGUID")) };
-    codes.push(o); if (o.guid) codeByGuid.set(o.guid, o); walk(c, o);
+// ---- src/js/refi/read-internal-file.js
+/**
+ * refi/read-internal-file.js – read a text file referenced from project.qde.
+ *
+ * REFI-QDA references files as "internal://<file>" (stored in the archive
+ * under sources/) or, less often, as relative/absolute paths. Lookup order:
+ *   1. the exact path (sources/<file>),
+ *   2. the path without the "sources/" prefix,
+ *   3. any archive entry with the same file name (last resort for exporters
+ *      that use other folder names).
+ *
+ * @param {Map|null} zip      archive index, null for plain XML input
+ * @param {string|null} path  value of a plainTextPath attribute
+ * @param {string} name       document name (for encoding warnings)
+ * @param {string[]} notes    warning list
+ * @returns {Promise<string|null>} decoded text, or null if not found
+ */
+async function readInternalFile(zip, path, name, notes) {
+  if (!path || !zip) return null;
+  const m = /^internal:\/\/(.+)$/i.exec(path);
+  const rel = (m ? "sources/" + m[1] : path.replace(/^[a-z]+:\/\//i, "")).toLowerCase();
+  const e = zip.get(rel)
+    || zip.get(rel.replace(/^sources\//, ""))
+    || [...zip.entries()].find(([k]) => k.endsWith("/" + rel.split("/").pop()))?.[1];
+  return e ? decodeText(await unzipEntry(e), name, notes) : null;
+}
+
+// ---- src/js/refi/walk-codes.js
+/**
+ * refi/walk-codes.js – flatten the nested <Code> tree (depth first).
+ *
+ * Parents always come before their children in `codes`, which
+ * model/build-code-rows.js relies on to resolve parent ids.
+ *
+ * @param {Element|null} el     <Codes> or a <Code> whose children are read
+ * @param {object|null} parent  code object of `el` (null at top level)
+ * @param {object[]} codes      output list, appended to
+ * @param {Map<string, object>} codeByGuid  output index, filled
+ *
+ * Each code object: { guid, name, color, desc, parent, notes[] }.
+ */
+function walkCodes(el, parent, codes, codeByGuid) {
+  kids(el, "Code").forEach((c) => {
+    const o = {
+      guid: attr(c, "guid"),
+      name: attr(c, "name") || TX.noname,
+      color: attr(c, "color"),
+      desc: txt(kid(c, "Description")),
+      parent,
+      notes: noteRefs(c)
+    };
+    codes.push(o);
+    if (o.guid) codeByGuid.set(o.guid, o);
+    walkCodes(c, o, codes, codeByGuid);
   });
-  const cb = root.localName === "CodeBook" ? root : kid(root, "CodeBook");
-  walk(kid(cb, "Codes"), null);
+}
 
-  // Notizen (Memos)
+// ---- src/js/refi/read-codes.js
+/**
+ * refi/read-codes.js – read the code tree of a project or codebook.
+ *
+ * The root element is either <Project> (codes under <CodeBook><Codes>) or,
+ * for a .qdc file, <CodeBook> itself.
+ *
+ * @param {Element} root  document element
+ * @returns {{codes: object[], codeByGuid: Map<string, object>}}
+ *   see refi/walk-codes.js for the shape of a code object.
+ */
+function readCodes(root) {
+  const codes = [], codeByGuid = new Map();
+  const cb = root.localName === "CodeBook" ? root : kid(root, "CodeBook");
+  walkCodes(kid(cb, "Codes"), null, codes, codeByGuid);
+  return { codes, codeByGuid };
+}
+
+// ---- src/js/refi/read-notes.js
+/**
+ * refi/read-notes.js – read all memos (<Notes><Note>) of the project.
+ *
+ * The memo text is either inline (<PlainTextContent>) or in a separate
+ * file (plainTextPath).
+ *
+ * <PlainTextSelection>s inside a note are kept in `sels`. QualCoder exports
+ * passage annotations this way: the note holds the position, the document
+ * points to the note with a <NoteRef> (see model/add-source.js). All other
+ * selections inside notes can't be represented in jellyqda and are counted
+ * in a warning at the end (model/build-model.js).
+ *
+ * `used` is set later by model/add-note-memo.js; memos that are never
+ * referenced end up as project memos (see model/build-model.js).
+ *
+ * @param {Element} root
+ * @param {Map|null} zip
+ * @param {string[]} notes  warning list
+ * @returns {Promise<Map<string, {name, text, created, sels, used, anchored}>>}
+ *   by GUID; sels = [{s, e}] in REFI-QDA counting
+ */
+async function readNotes(root, zip, notes) {
   const noteByGuid = new Map();
   for (const n of kids(kid(root, "Notes"), "Note")) {
     let t = txt(kid(n, "PlainTextContent"));
-    if (!t && attr(n, "plainTextPath")) t = ((await readInternal(attr(n, "plainTextPath"), attr(n, "name"))) || "").trim();
-    const sel = kids(n, "PlainTextSelection").length;
-    if (sel) notes.push(TX.w.notesel(sel));
-    noteByGuid.set(attr(n, "guid"), { name: attr(n, "name") || "", text: t || txt(kid(n, "Description")), created: attr(n, "creationDateTime") || attr(n, "modifiedDateTime"), used: false });
-  }
-
-  // Variablen
-  const varByGuid = new Map(kids(kid(root, "Variables"), "Variable").map((v) => [attr(v, "guid"), attr(v, "name") || "?"]));
-  const readVars = (el) => {
-    const out = {};
-    for (const vv of kids(el, "VariableValue")) {
-      const ref = attr(kid(vv, "VariableRef"), "targetGUID");
-      const valEl = Array.from(vv.children).find((c) => /Value$/.test(c.localName));
-      if (ref && valEl) out[varByGuid.get(ref) || ref] = valEl.textContent.trim();
+    if (!t && attr(n, "plainTextPath")) {
+      t = ((await readInternalFile(zip, attr(n, "plainTextPath"), attr(n, "name"), notes)) || "").trim();
     }
-    return out;
-  };
+    noteByGuid.set(attr(n, "guid"), {
+      name: attr(n, "name") || "",
+      text: t || txt(kid(n, "Description")),
+      created: attr(n, "creationDateTime") || attr(n, "modifiedDateTime"),
+      sels: kids(n, "PlainTextSelection").map((s) => ({ s: +attr(s, "startPosition"), e: +attr(s, "endPosition") })),
+      used: false,
+      anchored: false
+    });
+  }
+  return noteByGuid;
+}
 
-  // Quellen
-  const sources = [];
-  const srcByGuid = new Map();
-  const addText = async (el, name, guid, format, outer) => {
-    let text = null;
-    if (attr(el, "plainTextPath")) text = await readInternal(attr(el, "plainTextPath"), name);
-    if (text == null && kid(el, "PlainTextContent")) text = kid(el, "PlainTextContent").textContent;
-    if (text == null) { notes.push(TX.w.notext(name)); return; }
-    if (text.charCodeAt(0) === 0xfeff) { text = text.slice(1); notes.push(TX.w.bom); }
-    const sels = kids(el, "PlainTextSelection").map((s) => ({
-      s: +attr(s, "startPosition"), e: +attr(s, "endPosition"), name: attr(s, "name") || "",
-      comment: txt(kid(s, "Description")), created: attr(s, "creationDateTime"),
-      codes: kids(s, "Coding").map((c) => attr(kid(c, "CodeRef"), "targetGUID")),
-      notes: kids(s, "NoteRef").map((r) => attr(r, "targetGUID"))
-    }));
-    const src = { guid, name, format, text, sels, desc: txt(kid(outer, "Description")), notes: kids(outer, "NoteRef").map((r) => attr(r, "targetGUID")), vars: readVars(outer) };
-    sources.push(src); if (guid) srcByGuid.set(guid, src);
+// ---- src/js/refi/read-variable-names.js
+/**
+ * refi/read-variable-names.js – map variable GUIDs to their names.
+ *
+ * @param {Element} root
+ * @returns {Map<string, string>} GUID -> name ("?" if unnamed)
+ */
+function readVariableNames(root) {
+  return new Map(kids(kid(root, "Variables"), "Variable").map((v) => [attr(v, "guid"), attr(v, "name") || "?"]));
+}
+
+// ---- src/js/refi/read-variable-values.js
+/**
+ * refi/read-variable-values.js – read <VariableValue> children of an element.
+ *
+ * Works for sources and cases. The value element's name depends on the
+ * type (TextValue, IntegerValue, BooleanValue, …) – any child whose name
+ * ends in "Value" is accepted and stored as text.
+ *
+ * @param {Element} el
+ * @param {Map<string, string>} varByGuid  from refi/read-variable-names.js
+ * @returns {Object<string, string>} variable name -> value
+ */
+function readVariableValues(el, varByGuid) {
+  const out = {};
+  for (const vv of kids(el, "VariableValue")) {
+    const ref = attr(kid(vv, "VariableRef"), "targetGUID");
+    const valEl = Array.from(vv.children).find((c) => /Value$/.test(c.localName));
+    if (ref && valEl) out[varByGuid.get(ref) || ref] = valEl.textContent.trim();
+  }
+  return out;
+}
+
+// ---- src/js/refi/read-text-source.js
+/**
+ * refi/read-text-source.js – read one text document and its selections.
+ *
+ * Used for <TextSource>, the text <Representation> of a <PDFSource> and
+ * <Transcript>s of audio/video. `el` holds the text and the selections,
+ * `outer` the description, memos and variables (for a TextSource both are
+ * the same element).
+ *
+ * Only <PlainTextSelection>s are converted (see the note on transcripts
+ * below). Selection positions are kept as in the file (REFI-QDA: code points,
+ * 0-based, end exclusive); text/convert-text.js translates them later.
+ *
+ * @param {object} ctx  shared reader state: { zip, notes, varByGuid,
+ *                      sources, srcByGuid } – `sources`/`srcByGuid` are
+ *                      appended to
+ * @param {Element} el
+ * @param {string} name     document name shown to the user
+ * @param {string|null} guid
+ * @param {"txt"|"pdf"} format
+ * @param {Element} outer
+ */
+async function readTextSource(ctx, el, name, guid, format, outer) {
+  let text = null;
+  if (attr(el, "plainTextPath")) text = await readInternalFile(ctx.zip, attr(el, "plainTextPath"), name, ctx.notes);
+  if (text == null && kid(el, "PlainTextContent")) text = kid(el, "PlainTextContent").textContent;
+  if (text == null) { ctx.notes.push(TX.w.notext(name)); return; }
+  if (text.charCodeAt(0) === 0xfeff) { text = text.slice(1); ctx.notes.push(TX.w.bom); }
+
+  // Codings in audio/video transcripts are <TranscriptSelection>s that point
+  // to time sync points instead of character positions – not converted yet,
+  // but reported instead of being dropped silently.
+  const transSel = kids(el, "TranscriptSelection").length;
+  if (transSel) ctx.notes.push(TX.w.transel(name, transSel));
+
+  const sels = kids(el, "PlainTextSelection").map((s) => ({
+    s: +attr(s, "startPosition"),
+    e: +attr(s, "endPosition"),
+    name: attr(s, "name") || "",          // MAXQDA stores the marked text here
+    comment: txt(kid(s, "Description")),
+    created: attr(s, "creationDateTime"),
+    codes: kids(s, "Coding").map((c) => attr(kid(c, "CodeRef"), "targetGUID")),
+    notes: noteRefs(s)
+  }));
+
+  const src = {
+    guid, name, format, text, sels,
+    desc: txt(kid(outer, "Description")),
+    notes: noteRefs(outer),
+    vars: readVariableValues(outer, ctx.varByGuid)
   };
+  ctx.sources.push(src);
+  if (guid) ctx.srcByGuid.set(guid, src);
+}
+
+// ---- src/js/refi/read-sources.js
+/**
+ * refi/read-sources.js – read all documents under <Sources>.
+ *
+ * What happens per source type:
+ *   TextSource           -> text document
+ *   PDFSource            -> its plain text <Representation>; codings on the
+ *                           PDF layout (coordinates) are dropped with a note
+ *   PictureSource        -> skipped with a note (jellyqda is text only)
+ *   AudioSource/Video…   -> each <Transcript> becomes a document; without a
+ *                           transcript the source is skipped with a note
+ *
+ * @param {Element} root
+ * @param {object} ctx  see refi/read-text-source.js
+ */
+async function readSources(root, ctx) {
   for (const s of Array.from(kid(root, "Sources")?.children || [])) {
     const name = attr(s, "name") || TX.noname, guid = attr(s, "guid");
-    if (s.localName === "TextSource") await addText(s, name, guid, "txt", s);
-    else if (s.localName === "PDFSource") {
+
+    if (s.localName === "TextSource") {
+      await readTextSource(ctx, s, name, guid, "txt", s);
+
+    } else if (s.localName === "PDFSource") {
       const rep = kid(s, "Representation");
       const pdfSel = kids(s, "PDFSelection").length;
-      if (pdfSel) notes.push(TX.w.pdfsel(name, pdfSel));
-      if (rep) await addText(rep, name, guid, "pdf", s); else notes.push(TX.w.notext(name));
-    } else if (s.localName === "PictureSource") notes.push(TX.w.pic(name));
-    else if (s.localName === "AudioSource" || s.localName === "VideoSource") {
+      if (pdfSel) ctx.notes.push(TX.w.pdfsel(name, pdfSel));
+      if (rep) await readTextSource(ctx, rep, name, guid, "pdf", s);
+      else ctx.notes.push(TX.w.notext(name));
+
+    } else if (s.localName === "PictureSource") {
+      ctx.notes.push(TX.w.pic(name));
+
+    } else if (s.localName === "AudioSource" || s.localName === "VideoSource") {
       const tr = kids(s, "Transcript");
-      if (!tr.length) notes.push(TX.w.media(name));
-      for (const t of tr) await addText(t, name + (tr.length > 1 ? " – " + (attr(t, "name") || "") : ""), tr.length === 1 ? guid : attr(t, "guid"), "txt", s);
+      if (!tr.length) ctx.notes.push(TX.w.media(name));
+      // One transcript keeps the source GUID (so cases/sets still match);
+      // several transcripts get their own GUIDs and a name suffix.
+      for (const t of tr) {
+        const tname = name + (tr.length > 1 ? " – " + (attr(t, "name") || "") : "");
+        await readTextSource(ctx, t, tname, tr.length === 1 ? guid : attr(t, "guid"), "txt", s);
+      }
     }
   }
-  // Fälle und Sets -> Variablen
+}
+
+// ---- src/js/refi/apply-cases.js
+/**
+ * refi/apply-cases.js – turn <Cases> into document variables.
+ *
+ * jellyqda has no cases. Instead, every document of a case gets the case's
+ * variable values plus a variable "Case" (TX.vCase) with the case name.
+ *
+ * @param {Element} root
+ * @param {Map<string, object>} srcByGuid  sources read so far (modified)
+ * @param {Map<string, string>} varByGuid
+ */
+function applyCases(root, srcByGuid, varByGuid) {
   for (const c of kids(kid(root, "Cases"), "Case")) {
-    const v = readVars(c), cname = attr(c, "name");
+    const v = readVariableValues(c, varByGuid), cname = attr(c, "name");
     for (const r of kids(c, "SourceRef")) {
       const src = srcByGuid.get(attr(r, "targetGUID"));
-      if (src) { Object.assign(src.vars, v); if (cname) src.vars[TX.vCase] = cname; }
+      if (src) {
+        Object.assign(src.vars, v);
+        if (cname) src.vars[TX.vCase] = cname;
+      }
     }
   }
+}
+
+// ---- src/js/refi/apply-sets.js
+/**
+ * refi/apply-sets.js – turn document sets into a variable.
+ *
+ * Each document gets a variable "Document set" (TX.vSet) listing the names
+ * of all sets it belongs to, comma separated. Sets that only contain codes
+ * have no equivalent in jellyqda and are counted in a note.
+ *
+ * @param {Element} root
+ * @param {Map<string, object>} srcByGuid  (modified)
+ * @param {string[]} notes  warning list
+ */
+function applySets(root, srcByGuid, notes) {
   let codeSets = 0;
   for (const st of kids(kid(root, "Sets"), "Set")) {
     const members = kids(st, "MemberSource");
@@ -697,151 +1147,704 @@ async function readProject(file) {
     }
   }
   if (codeSets) notes.push(TX.w.codeset(codeSets));
-  const nLinks = kids(kid(root, "Links"), "Link").length; if (nLinks) notes.push(TX.w.links(nLinks));
-  const nGraphs = kids(kid(root, "Graphs"), "Graph").length; if (nGraphs) notes.push(TX.w.graphs(nGraphs));
-  const nUsers = kids(kid(root, "Users"), "User").length; if (nUsers) notes.push(TX.w.users(nUsers));
+}
+
+// ---- src/js/refi/note-unsupported.js
+/**
+ * refi/note-unsupported.js – warn about REFI-QDA parts jellyqda can't hold.
+ *
+ * Links between items, graphs/maps and the user list are not converted;
+ * this only counts them so the user knows what is missing.
+ *
+ * @param {Element} root
+ * @param {string[]} notes  warning list
+ */
+function noteUnsupported(root, notes) {
+  const nLinks = kids(kid(root, "Links"), "Link").length;
+  if (nLinks) notes.push(TX.w.links(nLinks));
+  const nGraphs = kids(kid(root, "Graphs"), "Graph").length;
+  if (nGraphs) notes.push(TX.w.graphs(nGraphs));
+  const nUsers = kids(kid(root, "Users"), "User").length;
+  if (nUsers) notes.push(TX.w.users(nUsers));
+}
+
+// ---- src/js/refi/read-project.js
+/**
+ * refi/read-project.js – step 1 of the pipeline: REFI-QDA file -> plain JS.
+ *
+ * Pipeline overview (see ui/handle-file.js):
+ *   readProject(file)  -> P  (this file: what is in the export)
+ *   buildModel(P)      -> M  (model/build-model.js: jellyqda table rows)
+ *   sqliteBytes(M)     -> Uint8Array (sqlite/sqlite-bytes.js: the file)
+ *
+ * The order of the reading steps matters only for the order of the
+ * warnings in `notes`.
+ *
+ * @param {File} file
+ * @returns {Promise<object>} P = {
+ *   kind: "project"|"codebook", projName, origin, projDesc, projNotes[],
+ *   codes[], codeByGuid, noteByGuid, sources[], notes[] }
+ */
+async function readProject(file) {
+  const notes = [];
+  const { doc, zip } = await loadProjectDocument(file);
+  const root = doc.documentElement;
+
+  const { codes, codeByGuid } = readCodes(root);
+  const noteByGuid = await readNotes(root, zip, notes);
+  const varByGuid = readVariableNames(root);
+
+  const ctx = { zip, notes, varByGuid, sources: [], srcByGuid: new Map() };
+  await readSources(root, ctx);
+  applyCases(root, ctx.srcByGuid, varByGuid);
+  applySets(root, ctx.srcByGuid, notes);
+  noteUnsupported(root, notes);
 
   return {
     kind: root.localName === "CodeBook" ? "codebook" : "project",
-    projName: attr(root, "name") || file.name.replace(/\.[^.]+$/, ""), origin: attr(root, "origin") || "",
-    projDesc: txt(kid(root, "Description")), projNotes: kids(root, "NoteRef").map((r) => attr(r, "targetGUID")),
-    codes, codeByGuid, noteByGuid, sources, notes
+    projName: attr(root, "name") || file.name.replace(/\.[^.]+$/, ""),
+    origin: attr(root, "origin") || "",
+    projDesc: txt(kid(root, "Description")),
+    projNotes: noteRefs(root),
+    codes, codeByGuid, noteByGuid, sources: ctx.sources, notes
   };
 }
 
-/* ---------- 4. Text normalisieren, Positionen umrechnen ---------- */
-// jellyqda: CRLF -> LF, NFC, Leerraum am Ende weg; Positionen sind Zeichen (Codepoints), 1-basiert, Ende inklusive.
-// REFI-QDA: Codepoints ab 0, Ende exklusiv. Falls MAXQDA Textausschnitte mitliefert, wird die Zählweise geprüft.
-const squash = (s) => s.replace(/\r\n?/g, "\n").normalize("NFC").replace(/\s+/g, " ").trim();
+// ---- src/js/text/squash.js
+/**
+ * text/squash.js – normalise a string for fuzzy comparison.
+ *
+ * Unifies line breaks, Unicode form (NFC) and all whitespace runs, so that
+ * a MAXQDA excerpt and the text at the computed position can be compared
+ * even if the exporter changed spaces or line breaks.
+ *
+ * @param {string} s
+ * @returns {string}
+ */
+function squash(s) {
+  return s.replace(/\r\n?/g, "\n").normalize("NFC").replace(/\s+/g, " ").trim();
+}
+
+// ---- src/js/text/score-shift.js
+/**
+ * text/score-shift.js – how many selections match with a given offset.
+ *
+ * A selection counts as a match if the text at [s+ds, e+de) starts like the
+ * stored excerpt (first 3–60 characters) and has nearly the same length
+ * (± 2 characters or 2 %).
+ *
+ * @param {string[]} cps   source text as an array of code points
+ * @param {object[]} tests selections with an excerpt (`name`)
+ * @param {number} ds      offset added to every start position
+ * @param {number} de      offset added to every end position
+ * @returns {number} number of matching selections
+ */
+function scoreShift(cps, tests, ds, de) {
+  return tests.reduce((a, s) => {
+    const got = squash(cps.slice(Math.max(0, s.s + ds), Math.max(0, s.e + de)).join(""));
+    const want = squash(s.name);
+    const n = Math.min(got.length, want.length, 60);
+    const ok = n >= 3 && got.slice(0, n) === want.slice(0, n)
+      && Math.abs(got.length - want.length) <= Math.max(2, want.length * 0.02);
+    return a + (ok ? 1 : 0);
+  }, 0);
+}
+
+// ---- src/js/text/count-exact-matches.js
+/**
+ * text/count-exact-matches.js – how many selections match their excerpt
+ * exactly (after squash()) with a given offset.
+ *
+ * scoreShift() tolerates ±2 characters, so it can't tell "end exclusive"
+ * from "end inclusive". This strict count is used by detectShift() to
+ * decide the end offset once the start offset is known.
+ *
+ * @param {string[]} cps   source text as code points
+ * @param {object[]} tests selections with an excerpt (`name`)
+ * @param {number} ds      offset added to every start position
+ * @param {number} de      offset added to every end position
+ * @returns {number}
+ */
+function countExactMatches(cps, tests, ds, de) {
+  return tests.reduce((a, s) =>
+    a + (squash(cps.slice(Math.max(0, s.s + ds), Math.max(0, s.e + de)).join("")) === squash(s.name) ? 1 : 0), 0);
+}
+
+// ---- src/js/text/detect-shift.js
+/**
+ * text/detect-shift.js – find out how the exporter counted positions.
+ *
+ * REFI-QDA says: code points, 0-based, end exclusive. Not every exporter
+ * follows that exactly. MAXQDA stores the marked text of each selection
+ * (attribute `name`), so we try a few typical off-by-one variants on up to
+ * 400 selections.
+ *
+ * Candidates [ds, de] (offsets added to start / end):
+ *   [0, 0]   as specified          [0, 1]   end inclusive
+ *   [-1, 0]  1-based, end incl.    [-1, -1] 1-based, end exclusive
+ *   [1, 1]   shifted by one to the left
+ *
+ * Two passes:
+ *   1. start offset – tolerant score (text/score-shift.js). A candidate
+ *      only wins if it beats the best so far by 50 % and matches at least
+ *      30 % of the tests, otherwise the specified counting is kept.
+ *   2. end offset – the tolerant score accepts ±1 character at the end, so
+ *      among the candidates with the chosen start offset the one with the
+ *      most *exact* matches (text/count-exact-matches.js) is taken, again
+ *      only if it is clearly better (same 50 % / 30 % rule).
+ *
+ * @param {string[]} cps   source text as code points
+ * @param {object[]} sels  selections from refi/read-text-source.js
+ * @returns {{ds: number, de: number, checked: number, ok: number}}
+ *   chosen offsets, number of tested and of (tolerantly) matching selections
+ */
 function detectShift(cps, sels) {
   const tests = sels.filter((s) => s.name && squash(s.name).length >= 4).slice(0, 400);
   if (!tests.length) return { ds: 0, de: 0, checked: 0, ok: 0 };
-  const score = (ds, de) => tests.reduce((a, s) => {
-    const got = squash(cps.slice(Math.max(0, s.s + ds), Math.max(0, s.e + de)).join("")), want = squash(s.name);
-    const n = Math.min(got.length, want.length, 60);
-    return a + (n >= 3 && got.slice(0, n) === want.slice(0, n) && Math.abs(got.length - want.length) <= Math.max(2, want.length * 0.02) ? 1 : 0);
-  }, 0);
   const H = [[0, 0], [0, 1], [-1, 0], [-1, -1], [1, 1]];
-  let best = H[0], bs = score(0, 0);
-  for (const h of H.slice(1)) { const v = score(h[0], h[1]); if (v > bs * 1.5 && v > tests.length * 0.3) { best = h; bs = v; } }
-  return { ds: best[0], de: best[1], checked: tests.length, ok: bs };
+  const clearlyBetter = (v, than) => v > than * 1.5 && v > tests.length * 0.3;
+
+  // 1. start offset
+  let best = H[0], bs = scoreShift(cps, tests, 0, 0);
+  for (const h of H.slice(1)) {
+    const v = scoreShift(cps, tests, h[0], h[1]);
+    if (clearlyBetter(v, bs)) { best = h; bs = v; }
+  }
+
+  // 2. end offset, same start offset
+  let be = countExactMatches(cps, tests, best[0], best[1]);
+  for (const h of H) {
+    if (h[0] !== best[0] || h === best) continue;
+    const v = countExactMatches(cps, tests, h[0], h[1]);
+    if (clearlyBetter(v, be)) { best = h; be = v; }
+  }
+
+  return { ds: best[0], de: best[1], checked: tests.length, ok: scoreShift(cps, tests, best[0], best[1]) };
 }
-function convertText(raw, sels) {
+
+// ---- src/js/text/detect-counting.js
+/**
+ * text/detect-counting.js – were line breaks counted with or without CR?
+ *
+ * REFI-QDA counts every character of the text file, so a CRLF line break
+ * is two characters. Some exporters write CRLF files but count positions on
+ * the LF text (one character per line break) – e.g. QualCoder's export
+ * option "add line endings for MAXQDA". Every position after the first line
+ * break is then off by the number of preceding CRs.
+ *
+ * If the text contains CR and the selections carry their marked text, both
+ * readings are tried with text/detect-shift.js (each with its best
+ * off-by-one variant). The LF reading is used if it matches more
+ * selections and at least 30 % of them. A plain "more" (not 50 % more) is
+ * needed here: with CR counting, a short text whose codings mostly sit in
+ * its second line also matches well with the variant "shifted by one".
+ *
+ * @param {string} raw     text as read from the export
+ * @param {object[]} sels  selections ({s, e, name, …})
+ * @returns {{cps: string[], shift: object}} code points to which the
+ *   positions refer, and the shift found on them; `shift.lf` is true when
+ *   the positions were counted without CR (cps is then the LF text)
+ */
+function detectCounting(raw, sels) {
   const cps = Array.from(raw);
   const shift = detectShift(cps, sels);
-  // CRLF/CR -> LF mit Positions-Abbildung
+  if (!shift.checked || raw.indexOf("\r") < 0) return { cps, shift };
+
+  const lfCps = Array.from(raw.replace(/\r\n?/g, "\n"));
+  const lfShift = detectShift(lfCps, sels);
+  if (lfShift.ok > shift.ok && lfShift.ok > shift.checked * 0.3) {
+    lfShift.lf = true;
+    return { cps: lfCps, shift: lfShift };
+  }
+  return { cps, shift };
+}
+
+// ---- src/js/text/clamp.js
+/**
+ * text/clamp.js – limit a position to the range 0 … max.
+ *
+ * @param {number} p
+ * @param {number} max
+ * @returns {number}
+ */
+function clamp(p, max) {
+  return Math.max(0, Math.min(max, p));
+}
+
+// ---- src/js/text/convert-text.js
+/**
+ * text/convert-text.js – normalise a document text and translate positions.
+ *
+ * jellyqda stores texts with LF line breaks, in Unicode NFC and without
+ * trailing whitespace; coding positions are code points, 1-based, end
+ * inclusive. REFI-QDA positions are code points, 0-based, end exclusive.
+ *
+ * Steps:
+ *   1. detect the exporter's counting (text/detect-counting.js: with or
+ *      without CR, text/detect-shift.js: off-by-one variants)
+ *   2. CRLF / CR -> LF while recording an old -> new position map
+ *   3. NFC-normalise piece by piece between all selection boundaries, so
+ *      that a boundary never ends up inside a merged character
+ *   4. strip trailing whitespace and clamp positions to the new length
+ *
+ * @param {string} raw     text as read from the export
+ * @param {object[]} sels  selections ({s, e, …}) in REFI-QDA counting
+ * @returns {{text: string, len: number, pos: (number[]|null)[], shift: object}}
+ *   `pos[i]` is [start, end] in jellyqda counting for sels[i], or null if
+ *   the selection is empty / outside the text after conversion.
+ */
+function convertText(raw, sels) {
+  const { cps, shift } = detectCounting(raw, sels);
+
+  // 2. line breaks; map[i] = index in `out` of input code point i
   const map = new Int32Array(cps.length + 1), out = [];
   for (let i = 0; i < cps.length; i++) {
     map[i] = out.length;
-    if (cps[i] === "\r") { if (cps[i + 1] === "\n") continue; out.push("\n"); } else out.push(cps[i]);
+    if (cps[i] === "\r") {
+      if (cps[i + 1] === "\n") continue;   // CRLF: the LF that follows is kept
+      out.push("\n");                       // lone CR
+    } else out.push(cps[i]);
   }
   map[cps.length] = out.length;
-  const clamp = (p) => Math.max(0, Math.min(cps.length, p));
-  const pos = sels.map((s) => [map[clamp(s.s + shift.ds)], map[clamp(s.e + shift.de)]]);
-  // NFC stückweise zwischen allen Markierungsgrenzen
+  const pos = sels.map((s) => [map[clamp(s.s + shift.ds, cps.length)], map[clamp(s.e + shift.de, cps.length)]]);
+
+  // 3. NFC per piece; nmap: boundary in `out` -> position in `text`
   const bounds = Array.from(new Set([0, out.length].concat(...pos))).sort((a, b) => a - b);
-  const nmap = new Map(); let text = "", len = 0;
+  const nmap = new Map();
+  let text = "", len = 0;
   for (let k = 0; k < bounds.length; k++) {
     nmap.set(bounds[k], len);
-    if (k < bounds.length - 1) { const piece = out.slice(bounds[k], bounds[k + 1]).join("").normalize("NFC"); text += piece; len += Array.from(piece).length; }
+    if (k < bounds.length - 1) {
+      const piece = out.slice(bounds[k], bounds[k + 1]).join("").normalize("NFC");
+      text += piece;
+      len += Array.from(piece).length;
+    }
   }
+
+  // 4. trailing whitespace, then 0-based/exclusive -> 1-based/inclusive
   text = text.replace(/[ \t\n]+$/, "");
   const L = Array.from(text).length;
-  const res = pos.map(([a, b]) => { const s = Math.min(nmap.get(a), L), e = Math.min(nmap.get(b), L); return e > s ? [s + 1, e] : null; });
+  const res = pos.map(([a, b]) => {
+    const s = Math.min(nmap.get(a), L), e = Math.min(nmap.get(b), L);
+    return e > s ? [s + 1, e] : null;
+  });
   return { text, len: L, pos: res, shift };
 }
 
-/* ---------- 5. Modell für jellyqda bauen ---------- */
+// ---- src/js/model/palette.js
+/**
+ * model/palette.js – fallback colours for top-level codes without a colour.
+ *
+ * Okabe–Ito palette (colour-blind safe), used in turn. Sub-codes without a
+ * colour inherit their parent's colour (model/build-code-rows.js).
+ */
 const PALETTE = ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#999999"];
-const now = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
-const normColor = (c) => {
+
+// ---- src/js/model/now.js
+/**
+ * model/now.js – current time as ISO 8601 in UTC without milliseconds.
+ *
+ * Same format jellyqda (R) writes, e.g. "2025-05-05T12:00:00Z".
+ *
+ * @returns {string}
+ */
+function now() {
+  return new Date().toISOString().replace(/\.\d+Z$/, "Z");
+}
+
+// ---- src/js/model/norm-color.js
+/**
+ * model/norm-color.js – normalise a REFI-QDA colour to "#RRGGBB".
+ *
+ * Accepts "#RRGGBB", "#AARRGGBB" (alpha is dropped) and both without "#".
+ *
+ * @param {string|null} c
+ * @returns {string|null} upper-case "#RRGGBB", or null if not parseable
+ */
+function normColor(c) {
   if (!c) return null;
   const m = /^#?([0-9a-f]{8}|[0-9a-f]{6})$/i.exec(c.trim());
   if (!m) return null;
   const h = m[1].length === 8 ? m[1].slice(2) : m[1];   // #AARRGGBB -> #RRGGBB
   return "#" + h.toUpperCase();
-};
-async function sha256(text) {
-  try { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join(""); }
-  catch (e) { return null; }
 }
-async function buildModel(P, fileName) {
-  const notes = P.notes.slice(), t = now();
-  const origin = (P.origin || "REFI-QDA").trim();
-  // Codes
-  const codeRows = [], codeId = new Map(), seen = new Set();
+
+// ---- src/js/model/sha256.js
+/**
+ * model/sha256.js – SHA-256 of a text (UTF-8) as hex string.
+ *
+ * jellyqda stores the hash of every imported text so that later changes
+ * can be detected. crypto.subtle only exists in secure contexts (https,
+ * localhost); a page opened from file:// in some browsers gets null.
+ *
+ * @param {string} text
+ * @returns {Promise<string|null>}
+ */
+async function sha256(text) {
+  try {
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) {
+    return null;
+  }
+}
+
+// ---- src/js/model/build-code-rows.js
+/**
+ * model/build-code-rows.js – rows for the jellyqda table `codes`.
+ *
+ * Adjusts code names to jellyqda's rules (each change adds a note):
+ *   - "/" is replaced by " – ", because jellyqda shows paths as "A / B"
+ *   - a top-level code "Memo" without children is renamed, because
+ *     jellyqda reserves that name
+ *   - duplicate names below the same parent get " (2)", " (3)", …
+ * Colour: own colour, else the parent's, else the next PALETTE colour.
+ * Ids are 1, 2, 3, … in tree order, so codeRows[id - 1] is the row of id.
+ *
+ * @param {object} B  model builder state (see model/build-model.js);
+ *                    uses B.P.codes, appends to B.notes, sets B.codeRows
+ *                    and B.codeId (code object -> row id)
+ */
+function buildCodeRows(B) {
+  const P = B.P, codeRows = [], codeId = new Map(), seen = new Set();
   let pal = 0;
   P.codes.forEach((c) => {
     let label = c.name.replace(/\s+/g, " ").trim() || TX.noname;
-    if (label.includes("/")) { const l2 = label.replace(/\s*\/\s*/g, " – "); notes.push(TX.w.slash(label)); label = l2; }
+    if (label.includes("/")) {
+      const l2 = label.replace(/\s*\/\s*/g, " – ");
+      B.notes.push(TX.w.slash(label));
+      label = l2;
+    }
     const pid = c.parent ? codeId.get(c.parent) : null;
-    if (!pid && label === "Memo" && !P.codes.some((x) => x.parent === c)) { label = "Memo (MAXQDA)"; notes.push(TX.w.memo); }
+    if (!pid && label === "Memo" && !P.codes.some((x) => x.parent === c)) {
+      label = "Memo (MAXQDA)";
+      B.notes.push(TX.w.memo);
+    }
+
+    // unique per parent: key = parent id + NUL + label
     let l = label, k = 2;
     while (seen.has((pid || 0) + "\u0000" + l)) l = label + " (" + k++ + ")";
-    if (l !== label) notes.push(TX.w.dup(label, l));
+    if (l !== label) B.notes.push(TX.w.dup(label, l));
     seen.add((pid || 0) + "\u0000" + l);
+
     const parentRow = pid ? codeRows[pid - 1] : null;
     const color = normColor(c.color) || (parentRow ? parentRow.color : PALETTE[pal++ % PALETTE.length]);
     const id = codeRows.length + 1;
     codeRows.push({ id, label: l, parent_id: pid, color, description: c.desc || "", src: c });
     codeId.set(c, id);
   });
-  // Dokumente, Codings
-  const srcRows = [], codingRows = [], memoRows = [], events = [];
-  let nocode = 0, nVars = new Set(), check = { checked: 0, ok: 0, shifted: null };
-  const usedNames = new Set();
-  const addMemo = (ref, kind, extra) => {
-    const n = P.noteByGuid.get(ref); if (!n) return;
-    n.used = true;
-    memoRows.push(Object.assign({ id: memoRows.length + 1, text_: n.text, created_at: n.created || t, kind, title: n.name, source_id: null, code_id: null, start: null, end: null, updated_at: n.created || t }, extra));
-  };
-  for (const s of P.sources) {
-    const cv = convertText(s.text, s.sels);
-    check.checked += cv.shift.checked; check.ok += cv.shift.ok;
-    if (cv.shift.ds || cv.shift.de) check.shifted = (cv.shift.ds === -1 ? (LANG === "de" ? "ab 1" : "from 1") : "") + (cv.shift.de === 1 ? (LANG === "de" ? " mit eingeschlossenem Ende" : " with inclusive end") : "");
-    let name = s.name, k = 2;
-    while (usedNames.has(name)) name = s.name + " (" + k++ + ")";
-    usedNames.add(name);
-    const id = srcRows.length + 1;
-    Object.keys(s.vars).forEach((v) => nVars.add(v));
-    const meta = { file: name, original: null, sha256: await sha256(cv.text), encoding: "UTF-8", pages: null, format: s.format, imported_at: t,
-      converted_from: origin, qdpx_file: fileName, variables: s.vars };
-    if (!Object.keys(s.vars).length) delete meta.variables;
-    srcRows.push({ id, name, format: s.format, frozen_text: cv.text, meta_json: JSON.stringify(meta), chars: cv.len, codings: 0 });
-    let outside = 0;
-    s.sels.forEach((sel, i) => {
-      const p = cv.pos[i];
-      if (!p) { if (sel.codes.length || sel.notes.length) outside++; return; }
-      sel.codes.forEach((g) => {
-        const c = P.codeByGuid.get(g), cid = c && codeId.get(c);
-        if (!cid) { nocode++; return; }
-        codingRows.push({ id: codingRows.length + 1, source_id: id, code_id: cid, start: p[0], end: p[1], memo: sel.comment || "", paraphrase: "", generalization: "" });
-        srcRows[id - 1].codings++;
-      });
-      if (!sel.codes.length && sel.comment) memoRows.push({ id: memoRows.length + 1, text_: sel.comment, created_at: sel.created || t, kind: "passage", title: "", source_id: id, code_id: null, start: p[0], end: p[1], updated_at: sel.created || t });
-      sel.notes.forEach((g) => addMemo(g, "passage", { source_id: id, start: p[0], end: p[1] }));
-    });
-    if (outside) notes.push(TX.w.outside(name, outside));
-    if (s.desc) memoRows.push({ id: memoRows.length + 1, text_: s.desc, created_at: t, kind: "document", title: TX.descMemo, source_id: id, code_id: null, start: null, end: null, updated_at: t });
-    s.notes.forEach((g) => addMemo(g, "document", { source_id: id }));
-  }
-  if (nocode) notes.push(TX.w.nocode(nocode));
-  codeRows.forEach((c) => c.src.notes.forEach((g) => addMemo(g, "code", { code_id: c.id })));
-  if (P.projDesc) memoRows.push({ id: memoRows.length + 1, text_: P.projDesc, created_at: t, kind: "project", title: TX.projMemo, source_id: null, code_id: null, start: null, end: null, updated_at: t });
-  P.projNotes.forEach((g) => addMemo(g, "project", {}));
-  for (const [, n] of P.noteByGuid) if (!n.used && n.text) { n.used = true; memoRows.push({ id: memoRows.length + 1, text_: n.text, created_at: n.created || t, kind: "project", title: n.name, source_id: null, code_id: null, start: null, end: null, updated_at: n.created || t }); }
-  // Protokoll (nur System-Ereignisse, die Rückgängig nicht beeinflussen)
-  const outName = (P.projName || "projekt").replace(/[\\/:*?"<>|]+/g, "-").trim() + ".jellyqda";
-  events.push({ action: "project_create", details: JSON.stringify({ file: outName }), created_at: t });
-  srcRows.forEach((s) => events.push({ action: "import", details: JSON.stringify({ source_id: s.id, file: s.name, format: s.format, chars: s.chars, sha256: JSON.parse(s.meta_json).sha256, warning: false, converted_from: origin }), created_at: t }));
-  events.push({ action: "qdpx_convert", details: JSON.stringify({ file: fileName, origin, sources: srcRows.length, codes: codeRows.length, codings: codingRows.length, memos: memoRows.length, notes, desc: TX.conv + " " + fileName }), created_at: t });
-  events.forEach((e, i) => e.id = i + 1);
-  return { srcRows, codeRows, codingRows, memoRows, events, notes, nVars: nVars.size, check, outName, origin };
+  B.codeRows = codeRows;
+  B.codeId = codeId;
 }
 
-/* ---------- 6. SQLite-Datei schreiben ---------- */
-// Minimaler Writer für das dokumentierte SQLite-Dateiformat (https://sqlite.org/fileformat2.html):
-// Tabellen-B-Bäume mit Überlaufseiten. Indizes legt jellyqda beim ersten qda_open() selbst an.
+// ---- src/js/model/add-memo-row.js
+/**
+ * model/add-memo-row.js – append one row to the jellyqda table `memos`.
+ *
+ * Fills in the defaults so that every row has all columns of
+ * sqlite/schema.js in the same order. `kind` is one of
+ * "project" | "document" | "code" | "passage"; passages also have
+ * source_id + start/end, document memos source_id, code memos code_id.
+ *
+ * @param {object} B  model builder state (appends to B.memoRows)
+ * @param {object} f  { text_, created_at, kind, updated_at, [title],
+ *                      [source_id], [code_id], [start], [end] }
+ */
+function addMemoRow(B, f) {
+  B.memoRows.push({
+    id: B.memoRows.length + 1,
+    text_: f.text_,
+    created_at: f.created_at,
+    kind: f.kind,
+    title: f.title === undefined ? "" : f.title,
+    source_id: f.source_id === undefined ? null : f.source_id,
+    code_id: f.code_id === undefined ? null : f.code_id,
+    start: f.start === undefined ? null : f.start,
+    end: f.end === undefined ? null : f.end,
+    updated_at: f.updated_at
+  });
+}
+
+// ---- src/js/model/add-note-memo.js
+/**
+ * model/add-note-memo.js – turn a referenced REFI-QDA note into a memo.
+ *
+ * Marks the note as used, so it is not added again as a loose project memo
+ * at the end (model/build-model.js). Unknown GUIDs are ignored.
+ *
+ * @param {object} B      model builder state
+ * @param {string} ref    note GUID (from a <NoteRef>)
+ * @param {string} kind   memo kind, see model/add-memo-row.js
+ * @param {object} extra  attachment: { source_id, start, end } / { code_id }
+ */
+function addNoteMemo(B, ref, kind, extra) {
+  const n = B.P.noteByGuid.get(ref);
+  if (!n) return;
+  n.used = true;
+  addMemoRow(B, Object.assign({ text_: n.text, created_at: n.created || B.t, kind, title: n.name, updated_at: n.created || B.t }, extra));
+}
+
+// ---- src/js/model/comment-repeats-note.js
+/**
+ * model/comment-repeats-note.js – is a selection's comment just a copy of
+ * one of its notes?
+ *
+ * Some exporters write a passage memo twice: as <Description> of the
+ * selection (so programs like QualCoder show it as an annotation) and as a
+ * <NoteRef> to the same note. jellyqda's own export does this, with the
+ * description "<title>: <text>". Without this check every such memo would
+ * appear twice after conversion.
+ *
+ * @param {object} B    model builder state (needs B.P.noteByGuid)
+ * @param {object} sel  selection from refi/read-text-source.js
+ * @returns {boolean} true if the comment equals the text of a referenced
+ *   note, or its "name: text"
+ */
+function commentRepeatsNote(B, sel) {
+  const c = squash(sel.comment);
+  return sel.notes.some((g) => {
+    const n = B.P.noteByGuid.get(g);
+    return !!n && (c === squash(n.text) || c === squash(n.name + ": " + n.text));
+  });
+}
+
+// ---- src/js/model/describe-shift.js
+/**
+ * model/describe-shift.js – human-readable name of a detected position shift.
+ *
+ * Inserted into TX.checkShift ("positions were counted … and have been
+ * adjusted"). See text/detect-shift.js for the candidates.
+ * The exporter's end was inclusive exactly when de − ds = 1.
+ *
+ * @param {{ds: number, de: number, lf?: boolean}} shift
+ * @returns {string|null} null if the positions were as specified
+ */
+function describeShift(shift) {
+  if (!shift.ds && !shift.de && !shift.lf) return null;
+  const parts = [];
+  if (shift.lf) parts.push(TX.shift.lf);
+  if (shift.ds === -1) parts.push(TX.shift.from1);
+  if (shift.ds === 1) parts.push(TX.shift.by1);
+  if (shift.de - shift.ds === 1) parts.push(TX.shift.incl);
+  return parts.join(TX.shift.and);
+}
+
+// ---- src/js/model/add-selection.js
+/**
+ * model/add-selection.js – convert one REFI-QDA selection of a document.
+ *
+ * A selection can carry several codings, a comment and note references:
+ *   - each coding        -> a row in `codings` (comment becomes its memo)
+ *   - comment, no coding -> a passage memo (unless it only repeats one of
+ *                           the notes, see model/comment-repeats-note.js)
+ *   - each <NoteRef>     -> a passage memo
+ * Codings on unknown codes are counted in B.nocode.
+ *
+ * @param {object} B       model builder state
+ * @param {object} sel     selection from refi/read-text-source.js
+ * @param {number[]|null} p  converted [start, end] (text/convert-text.js)
+ * @param {number} sourceId  row id of the document
+ * @returns {boolean} false if the selection had content but lies outside
+ *                    the text (caller counts these for a note)
+ */
+function addSelection(B, sel, p, sourceId) {
+  if (!p) return !(sel.codes.length || sel.notes.length);
+
+  sel.codes.forEach((g) => {
+    const c = B.P.codeByGuid.get(g), cid = c && B.codeId.get(c);
+    if (!cid) { B.nocode++; return; }
+    B.codingRows.push({ id: B.codingRows.length + 1, source_id: sourceId, code_id: cid, start: p[0], end: p[1], memo: sel.comment || "", paraphrase: "", generalization: "" });
+    B.srcRows[sourceId - 1].codings++;
+  });
+  if (!sel.codes.length && sel.comment && !commentRepeatsNote(B, sel)) {
+    addMemoRow(B, { text_: sel.comment, created_at: sel.created || B.t, kind: "passage", source_id: sourceId, start: p[0], end: p[1], updated_at: sel.created || B.t });
+  }
+  sel.notes.forEach((g) => addNoteMemo(B, g, "passage", { source_id: sourceId, start: p[0], end: p[1] }));
+  return true;
+}
+
+// ---- src/js/model/add-source.js
+/**
+ * model/add-source.js – convert one document with all its selections.
+ *
+ * Creates the `sources` row (text normalised by text/convert-text.js,
+ * metadata as JSON in meta_json, like jellyqda's own importer), then the
+ * codings/memos of its selections and its document memos. Notes with their
+ * own position (QualCoder annotations) become passage memos.
+ * Duplicate document names get " (2)", " (3)", …
+ *
+ * Extra fields on the row that are not columns (chars, codings) are only
+ * used for the preview in the UI.
+ *
+ * @param {object} B  model builder state
+ * @param {object} s  source from refi/read-text-source.js
+ */
+async function addSource(B, s) {
+  // Notes referenced by the document that carry exactly one position of
+  // their own (QualCoder annotations) become passage memos: they are added
+  // as extra selections so their positions are converted like all others.
+  const anchored = s.notes.filter((g) => { const n = B.P.noteByGuid.get(g); return n && n.sels.length === 1 && !n.anchored; });
+  anchored.forEach((g) => { B.P.noteByGuid.get(g).anchored = true; });
+  const sels = s.sels.concat(anchored.map((g) => {
+    const n = B.P.noteByGuid.get(g);
+    return { s: n.sels[0].s, e: n.sels[0].e, name: "", comment: "", created: n.created, codes: [], notes: [g] };
+  }));
+  const cv = convertText(s.text, sels);
+  B.check.checked += cv.shift.checked;
+  B.check.ok += cv.shift.ok;
+  const shifted = describeShift(cv.shift);
+  if (shifted) B.check.shifted = shifted;
+
+  let name = s.name, k = 2;
+  while (B.usedNames.has(name)) name = s.name + " (" + k++ + ")";
+  B.usedNames.add(name);
+
+  const id = B.srcRows.length + 1;
+  Object.keys(s.vars).forEach((v) => B.nVars.add(v));
+  const meta = {
+    file: name, original: null, sha256: await sha256(cv.text), encoding: "UTF-8", pages: null,
+    format: s.format, imported_at: B.t, converted_from: B.origin, qdpx_file: B.fileName, variables: s.vars
+  };
+  if (!Object.keys(s.vars).length) delete meta.variables;
+  B.srcRows.push({ id, name, format: s.format, frozen_text: cv.text, meta_json: JSON.stringify(meta), chars: cv.len, codings: 0 });
+
+  let outside = 0;
+  sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
+  if (outside) B.notes.push(TX.w.outside(name, outside));
+
+  if (s.desc) addMemoRow(B, { text_: s.desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
+  s.notes.filter((g) => !anchored.includes(g)).forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
+}
+
+// ---- src/js/model/output-file-name.js
+/**
+ * model/output-file-name.js – default name of the .jellyqda file.
+ *
+ * Project name with characters that are invalid in file names (Windows)
+ * replaced by "-"; TX.defaultName if the project has no name.
+ *
+ * @param {string} projName
+ * @returns {string} e.g. "My project.jellyqda"
+ */
+function outputFileName(projName) {
+  return (projName || TX.defaultName).replace(/[\\/:*?"<>|]+/g, "-").trim() + ".jellyqda";
+}
+
+// ---- src/js/model/build-events.js
+/**
+ * model/build-events.js – rows for the jellyqda audit trail (table `events`).
+ *
+ * Only system events that undo in jellyqda ignores: project creation, one
+ * "import" per document (like jellyqda's own importer) and a summary
+ * "qdpx_convert" event including all notes. Shown in R with
+ * qda_export("audit").
+ *
+ * @param {object} B  model builder state (needs srcRows, codeRows, …)
+ * @returns {object[]} events with ids 1, 2, 3, …
+ */
+function buildEvents(B) {
+  const t = B.t, events = [];
+  events.push({ action: "project_create", details: JSON.stringify({ file: B.outName }), created_at: t });
+  B.srcRows.forEach((s) => events.push({
+    action: "import",
+    details: JSON.stringify({ source_id: s.id, file: s.name, format: s.format, chars: s.chars, sha256: JSON.parse(s.meta_json).sha256, warning: false, converted_from: B.origin }),
+    created_at: t
+  }));
+  events.push({
+    action: "qdpx_convert",
+    details: JSON.stringify({ file: B.fileName, origin: B.origin, sources: B.srcRows.length, codes: B.codeRows.length, codings: B.codingRows.length, memos: B.memoRows.length, notes: B.notes, desc: TX.conv + " " + B.fileName }),
+    created_at: t
+  });
+  events.forEach((e, i) => e.id = i + 1);
+  return events;
+}
+
+// ---- src/js/model/build-model.js
+/**
+ * model/build-model.js – step 2 of the pipeline: REFI-QDA data -> jellyqda rows.
+ *
+ * Input is P from refi/read-project.js. Output M holds one array of row
+ * objects per jellyqda table (columns: see sqlite/schema.js) plus data for
+ * the preview in the UI.
+ *
+ * All helpers share one builder state object B:
+ *   P, t (timestamp), origin, fileName, notes[]   – input / settings
+ *   codeRows[], codeId (Map code -> id)           – model/build-code-rows.js
+ *   srcRows[], codingRows[], memoRows[]           – filled by add-source.js …
+ *   usedNames, nVars (Set), nocode, check         – bookkeeping
+ *
+ * Memo order: per document (passages, description, document notes), then
+ * code notes, project description, project notes, and finally all notes
+ * nobody referenced (as project memos, so nothing gets lost).
+ *
+ * @param {object} P         from readProject()
+ * @param {string} fileName  name of the uploaded file (for metadata)
+ * @returns {Promise<object>} M = { srcRows, codeRows, codingRows, memoRows,
+ *   events, notes, nVars, check: {checked, ok, shifted}, outName, origin }
+ */
+async function buildModel(P, fileName) {
+  const B = {
+    P, fileName, t: now(), notes: P.notes.slice(),
+    origin: (P.origin || "REFI-QDA").trim(),
+    srcRows: [], codingRows: [], memoRows: [],
+    usedNames: new Set(), nVars: new Set(), nocode: 0,
+    check: { checked: 0, ok: 0, shifted: null }
+  };
+
+  buildCodeRows(B);
+  for (const s of P.sources) await addSource(B, s);
+  if (B.nocode) B.notes.push(TX.w.nocode(B.nocode));
+
+  B.codeRows.forEach((c) => c.src.notes.forEach((g) => addNoteMemo(B, g, "code", { code_id: c.id })));
+  if (P.projDesc) addMemoRow(B, { text_: P.projDesc, created_at: B.t, kind: "project", title: TX.projMemo, updated_at: B.t });
+  P.projNotes.forEach((g) => addNoteMemo(B, g, "project", {}));
+  for (const [, n] of P.noteByGuid) {
+    if (!n.used && n.text) {
+      n.used = true;
+      addMemoRow(B, { text_: n.text, created_at: n.created || B.t, kind: "project", title: n.name, updated_at: n.created || B.t });
+    }
+  }
+
+  // selections inside notes that did not become passage memos are lost
+  let noteSels = 0;
+  for (const [, n] of P.noteByGuid) if (!n.anchored) noteSels += n.sels.length;
+  if (noteSels) B.notes.push(TX.w.notesel(noteSels));
+
+  B.outName = outputFileName(P.projName);
+  const events = buildEvents(B);
+  return {
+    srcRows: B.srcRows, codeRows: B.codeRows, codingRows: B.codingRows, memoRows: B.memoRows,
+    events, notes: B.notes, nVars: B.nVars.size, check: B.check, outName: B.outName, origin: B.origin
+  };
+}
+
+// ---- src/js/sqlite/constants.js
+/**
+ * sqlite/constants.js – fixed parameters of the generated database file.
+ *
+ * PAGE_SIZE: 4096 bytes, no reserved bytes per page (so usable size U = 4096).
+ * SQLITE_VERSION: written into the header as "last written by"; any value
+ *   works, this one is SQLite 3.45.1.
+ * UTF8: shared encoder (database text encoding is UTF-8).
+ */
+const PAGE_SIZE = 4096;
+const SQLITE_VERSION = 3045001;
+const UTF8 = new TextEncoder();
+
+// ---- src/js/sqlite/schema.js
+/**
+ * sqlite/schema.js – tables of a .jellyqda file.
+ *
+ * SCHEMA: the CREATE TABLE statements exactly as jellyqda (R) creates them.
+ *   They are stored verbatim in sqlite_master, so keep them in sync with
+ *   the jellyqda package. Indexes are not written here – jellyqda adds them
+ *   on the first qda_open().
+ * COLS: column order of each table = order of values in a record.
+ *   The `id` column is INTEGER PRIMARY KEY (alias of the rowid) and is
+ *   therefore stored as NULL in the record (see sqlite/sqlite-bytes.js).
+ * TABLE_ORDER: order in which tables are written; `sqlite_sequence` (the
+ *   AUTOINCREMENT counter table) is registered right after `sources`.
+ */
 const SCHEMA = {
   sources: "CREATE TABLE sources (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      name TEXT NOT NULL,\n      format TEXT NOT NULL,\n      frozen_text TEXT NOT NULL,\n      meta_json TEXT NOT NULL DEFAULT '{}'\n    )",
   codes: "CREATE TABLE codes (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      label TEXT NOT NULL,\n      parent_id INTEGER REFERENCES codes(id) ON DELETE CASCADE,\n      color TEXT NOT NULL DEFAULT '#E69F00',\n      description TEXT NOT NULL DEFAULT '',\n      anchor TEXT DEFAULT '',\n      coding_rule TEXT DEFAULT ''\n    )",
@@ -856,191 +1859,768 @@ const COLS = {
   memos: ["id", "text_", "created_at", "kind", "title", "source_id", "code_id", "start", "end", "updated_at"],
   events: ["id", "action", "details", "created_at"]
 };
-function sqliteBytes(M) {
-  const PS = 4096, enc = new TextEncoder(), pages = [null];
-  const alloc = () => { pages.push(new Uint8Array(PS)); return pages.length; };
-  const varint = (n) => { if (n < 0x80) return [n]; const g = []; while (n > 0) { g.unshift(n % 128); n = Math.floor(n / 128); } return g.map((x, i) => i < g.length - 1 ? x | 0x80 : x); };
-  const intBytes = (v, n) => { const b = []; let x = v < 0 ? 2 ** (8 * n) + v : v; for (let i = 0; i < n; i++) { b.unshift(x % 256); x = Math.floor(x / 256); } return b; };
-  function record(vals) {
-    const types = [], body = [];
-    for (const v of vals) {
-      if (v === null || v === undefined) types.push(0);
-      else if (typeof v === "number") {
-        if (v === 0) types.push(8); else if (v === 1) types.push(9);
-        else { const sizes = [[1, 1], [2, 2], [3, 3], [4, 4], [5, 6], [6, 8]]; const [t, n] = sizes.find(([, n]) => v >= -(2 ** (8 * n - 1)) && v < 2 ** (8 * n - 1)); types.push(t); body.push(...intBytes(v, n)); }
-      } else { const b = enc.encode(String(v)); types.push(13 + 2 * b.length); for (let i = 0; i < b.length; i++) body.push(b[i]); }
-    }
-    const th = types.flatMap(varint); let hs = th.length + 1;
-    while (varint(hs).length + th.length !== hs) hs = varint(hs).length + th.length;
-    const out = new Uint8Array(hs + body.length);
-    out.set(varint(hs)); out.set(th, varint(hs).length); out.set(body, hs);
-    return out;
-  }
-  function leafCell(rowid, payload) {
-    const U = PS, P = payload.length, X = U - 35, Mn = Math.floor((U - 12) * 32 / 255) - 23;
-    let local = P;
-    if (P > X) { const K = Mn + ((P - Mn) % (U - 4)); local = K <= X ? K : Mn; }
-    const head = varint(P).concat(varint(rowid));
-    const cell = new Uint8Array(head.length + local + (local < P ? 4 : 0));
-    cell.set(head); cell.set(payload.subarray(0, local), head.length);
-    if (local < P) {
-      let rest = payload.subarray(local), prev = null, first = 0;
-      while (rest.length) {
-        const pg = alloc(), chunk = rest.subarray(0, U - 4);
-        pages[pg - 1].set(chunk, 4);
-        if (prev) new DataView(pages[prev - 1].buffer).setUint32(0, pg); else first = pg;
-        prev = pg; rest = rest.subarray(U - 4);
+const TABLE_ORDER = [["sources", "srcRows"], ["codes", "codeRows"], ["codings", "codingRows"], ["memos", "memoRows"], ["events", "events"]];
+
+// ---- src/js/sqlite/varint.js
+/**
+ * sqlite/varint.js – SQLite variable-length integer (big-endian, 7 bits per
+ * byte, high bit = "more bytes follow").
+ *
+ * Only for 0 ≤ n < 2^56, which covers all sizes and rowids written here
+ * (the special 9-byte form of SQLite is not needed).
+ *
+ * @param {number} n
+ * @returns {number[]} 1–8 bytes
+ */
+function varint(n) {
+  if (n < 0x80) return [n];
+  const g = [];
+  while (n > 0) { g.unshift(n % 128); n = Math.floor(n / 128); }
+  return g.map((x, i) => i < g.length - 1 ? x | 0x80 : x);
+}
+
+// ---- src/js/sqlite/int-bytes.js
+/**
+ * sqlite/int-bytes.js – signed integer as n big-endian bytes (two's complement).
+ *
+ * Uses arithmetic instead of bit operations, so it also works for 6- and
+ * 8-byte integers beyond 32 bits (up to Number.MAX_SAFE_INTEGER).
+ *
+ * @param {number} v  integer
+ * @param {number} n  number of bytes (1, 2, 3, 4, 6 or 8)
+ * @returns {number[]}
+ */
+function intBytes(v, n) {
+  const b = [];
+  let x = v < 0 ? 2 ** (8 * n) + v : v;
+  for (let i = 0; i < n; i++) { b.unshift(x % 256); x = Math.floor(x / 256); }
+  return b;
+}
+
+// ---- src/js/sqlite/encode-record.js
+/**
+ * sqlite/encode-record.js – encode one table row in SQLite record format.
+ *
+ * Record = header (header size + one serial type per value, all varints)
+ * followed by the value bytes. Serial types used:
+ *   0 = NULL, 8 = integer 0, 9 = integer 1 (needs schema format 4),
+ *   1–6 = integer in 1/2/3/4/6/8 bytes, 13 + 2·len = UTF-8 text.
+ * Only integers, strings and null occur in jellyqda rows; floats and blobs
+ * are not supported.
+ *
+ * @param {(number|string|null|undefined)[]} vals  values in column order
+ * @returns {Uint8Array}
+ */
+function encodeRecord(vals) {
+  const types = [], body = [];
+  for (const v of vals) {
+    if (v === null || v === undefined) types.push(0);
+    else if (typeof v === "number") {
+      if (v === 0) types.push(8);
+      else if (v === 1) types.push(9);
+      else {
+        // smallest [serial type, byte count] that holds v
+        const sizes = [[1, 1], [2, 2], [3, 3], [4, 4], [5, 6], [6, 8]];
+        const [t, n] = sizes.find(([, n]) => v >= -(2 ** (8 * n - 1)) && v < 2 ** (8 * n - 1));
+        types.push(t);
+        body.push(...intBytes(v, n));
       }
-      new DataView(cell.buffer).setUint32(head.length + local, first);
+    } else {
+      const b = UTF8.encode(String(v));
+      types.push(13 + 2 * b.length);
+      for (let i = 0; i < b.length; i++) body.push(b[i]);
     }
-    return cell;
   }
-  function writePage(pg, type, cells, right) {
-    const p = pages[pg - 1], dv = new DataView(p.buffer), off = pg === 1 ? 100 : 0, hl = right != null ? 12 : 8;
-    let pos = PS;
-    cells.forEach((c, i) => { pos -= c.length; p.set(c, pos); dv.setUint16(off + hl + 2 * i, pos); });
-    p[off] = type; dv.setUint16(off + 1, 0); dv.setUint16(off + 3, cells.length); dv.setUint16(off + 5, cells.length ? pos : PS === 65536 ? 0 : PS); p[off + 7] = 0;
-    if (right != null) dv.setUint32(off + 8, right);
-  }
-  function buildTree(rows, rootOnPage1) {
-    const cells = rows.map((r) => ({ key: r[0], c: leafCell(r[0], record(r[1])) }));
-    if (rootOnPage1) {
-      const used = 100 + 8 + cells.reduce((a, x) => a + 2 + x.c.length, 0);
-      if (used > PS) throw new Error("schema too large for page 1");
-      writePage(1, 0x0d, cells.map((x) => x.c)); return 1;
-    }
-    let level = [], cur = [], used = 8;
-    const flushLeaf = () => { const pg = alloc(); writePage(pg, 0x0d, cur.map((x) => x.c)); level.push({ pg, key: cur.length ? cur[cur.length - 1].key : 0 }); cur = []; used = 8; };
-    for (const x of cells) { if (used + 2 + x.c.length > PS && cur.length) flushLeaf(); cur.push(x); used += 2 + x.c.length; }
-    flushLeaf();
-    while (level.length > 1) {
-      const next = []; let grp = [], u = 12;
-      const flush = () => {
-        const last = grp[grp.length - 1], pg = alloc();
-        const ic = grp.slice(0, -1).map((g) => { const k = varint(g.key), c = new Uint8Array(4 + k.length); new DataView(c.buffer).setUint32(0, g.pg); c.set(k, 4); return c; });
-        writePage(pg, 0x05, ic, last.pg); next.push({ pg, key: last.key }); grp = []; u = 12;
-      };
-      for (const e of level) {
-        if (grp.length && u + 2 + 4 + varint(grp[grp.length - 1].key).length > PS) flush();
-        if (grp.length) u += 2 + 4 + varint(grp[grp.length - 1].key).length;
-        grp.push(e);
-      }
-      flush(); level = next;
-    }
-    return level[0].pg;
-  }
-  pages[0] = new Uint8Array(PS);
-  const tables = [["sources", M.srcRows], ["codes", M.codeRows], ["codings", M.codingRows], ["memos", M.memoRows], ["events", M.events]];
-  const master = [], seq = [];
-  let rid = 1;
-  for (const [name, rows] of tables) {
-    const root = buildTree(rows.map((r) => [r.id, COLS[name].map((c) => c === "id" ? null : r[c] === undefined ? null : r[c])]));
-    master.push([rid++, ["table", name, name, root, SCHEMA[name]]]);
-    if (name === "sources") master.push([rid++, ["table", "sqlite_sequence", "sqlite_sequence", -1, "CREATE TABLE sqlite_sequence(name,seq)"]]);
-    if (rows.length) seq.push([seq.length + 1, [name, rows[rows.length - 1].id]]);
-  }
-  const seqRoot = buildTree(seq);
-  master.forEach((m) => { if (m[1][3] === -1) m[1][3] = seqRoot; });
-  buildTree(master, true);
-  const h = new DataView(pages[0].buffer);
-  enc.encodeInto("SQLite format 3\u0000", pages[0]);
-  h.setUint16(16, PS); pages[0][18] = 1; pages[0][19] = 1; pages[0][20] = 0; pages[0][21] = 64; pages[0][22] = 32; pages[0][23] = 32;
-  h.setUint32(24, 1); h.setUint32(28, pages.length); h.setUint32(40, 1); h.setUint32(44, 4); h.setUint32(56, 1); h.setUint32(92, 1); h.setUint32(96, 3045001);
-  const out = new Uint8Array(pages.length * PS);
-  pages.forEach((p, i) => out.set(p, i * PS));
+  // The header size includes its own varint, whose length depends on the size.
+  const th = types.flatMap(varint);
+  let hs = th.length + 1;
+  while (varint(hs).length + th.length !== hs) hs = varint(hs).length + th.length;
+
+  const out = new Uint8Array(hs + body.length);
+  out.set(varint(hs));
+  out.set(th, varint(hs).length);
+  out.set(body, hs);
   return out;
 }
 
-/* ---------- 7. Oberfläche ---------- */
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let RESULT = null;
-const cpSlice = (text, s, e) => Array.from(text).slice(s - 1, e).join("");
-function treeHtml(rows) {
-  const by = new Map(); rows.forEach((r) => { const k = r.parent_id || 0; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
-  const cnt = new Map(); RESULT.M.codingRows.forEach((c) => cnt.set(c.code_id, (cnt.get(c.code_id) || 0) + 1));
+// ---- src/js/sqlite/create-pager.js
+/**
+ * sqlite/create-pager.js – in-memory list of database pages.
+ *
+ * SQLite numbers pages from 1; page n is pages[n - 1]. Page 1 exists from
+ * the start (it holds the 100-byte file header and the sqlite_master
+ * table). Pages are only ever appended, there is no free list.
+ *
+ * @returns {{pages: Uint8Array[], alloc: () => number}}
+ *   alloc() appends an empty page and returns its page number.
+ */
+function createPager() {
+  const pages = [new Uint8Array(PAGE_SIZE)];
+  return {
+    pages,
+    alloc() { pages.push(new Uint8Array(PAGE_SIZE)); return pages.length; }
+  };
+}
+
+// ---- src/js/sqlite/leaf-cell.js
+/**
+ * sqlite/leaf-cell.js – build a table-leaf cell, spilling to overflow pages.
+ *
+ * Cell = varint(payload size) + varint(rowid) + payload start
+ *        [+ 4-byte number of the first overflow page].
+ * If the payload is larger than X = U − 35, only `local` bytes stay in the
+ * cell (formula from https://sqlite.org/fileformat2.html#b_tree_pages);
+ * the rest goes into a chain of overflow pages, each starting with the
+ * 4-byte number of the next page (0 = last).
+ *
+ * @param {object} pager    from sqlite/create-pager.js (pages are added)
+ * @param {number} rowid
+ * @param {Uint8Array} payload  record from sqlite/encode-record.js
+ * @returns {Uint8Array} the cell
+ */
+function leafCell(pager, rowid, payload) {
+  const U = PAGE_SIZE, P = payload.length, X = U - 35, Mn = Math.floor((U - 12) * 32 / 255) - 23;
+  let local = P;
+  if (P > X) { const K = Mn + ((P - Mn) % (U - 4)); local = K <= X ? K : Mn; }
+
+  const head = varint(P).concat(varint(rowid));
+  const cell = new Uint8Array(head.length + local + (local < P ? 4 : 0));
+  cell.set(head);
+  cell.set(payload.subarray(0, local), head.length);
+
+  if (local < P) {
+    let rest = payload.subarray(local), prev = null, first = 0;
+    while (rest.length) {
+      const pg = pager.alloc(), chunk = rest.subarray(0, U - 4);
+      pager.pages[pg - 1].set(chunk, 4);
+      if (prev) new DataView(pager.pages[prev - 1].buffer).setUint32(0, pg); else first = pg;
+      prev = pg;
+      rest = rest.subarray(U - 4);
+    }
+    new DataView(cell.buffer).setUint32(head.length + local, first);
+  }
+  return cell;
+}
+
+// ---- src/js/sqlite/interior-cell.js
+/**
+ * sqlite/interior-cell.js – build a table-interior cell.
+ *
+ * Cell = 4-byte child page number + varint(key); the key is the largest
+ * rowid in that child's subtree.
+ *
+ * @param {number} childPage
+ * @param {number} key
+ * @returns {Uint8Array}
+ */
+function interiorCell(childPage, key) {
+  const k = varint(key), c = new Uint8Array(4 + k.length);
+  new DataView(c.buffer).setUint32(0, childPage);
+  c.set(k, 4);
+  return c;
+}
+
+// ---- src/js/sqlite/write-page.js
+/**
+ * sqlite/write-page.js – fill one b-tree page with cells.
+ *
+ * Layout: page header (8 bytes for leaves, 12 for interior pages, after the
+ * 100-byte file header on page 1), then the cell pointer array; the cells
+ * themselves are packed from the end of the page backwards.
+ *
+ * @param {object} pager
+ * @param {number} pg        page number
+ * @param {number} type      0x0d = table leaf, 0x05 = table interior
+ * @param {Uint8Array[]} cells  in key order; must fit on the page
+ * @param {number} [right]   interior pages only: right-most child page
+ */
+function writePage(pager, pg, type, cells, right) {
+  const PS = PAGE_SIZE;
+  const p = pager.pages[pg - 1], dv = new DataView(p.buffer), off = pg === 1 ? 100 : 0, hl = right != null ? 12 : 8;
+  let pos = PS;
+  cells.forEach((c, i) => { pos -= c.length; p.set(c, pos); dv.setUint16(off + hl + 2 * i, pos); });
+  p[off] = type;
+  dv.setUint16(off + 1, 0);                  // first freeblock: none
+  dv.setUint16(off + 3, cells.length);       // number of cells
+  dv.setUint16(off + 5, cells.length ? pos : PS === 65536 ? 0 : PS);  // start of cell content
+  p[off + 7] = 0;                            // fragmented free bytes
+  if (right != null) dv.setUint32(off + 8, right);
+}
+
+// ---- src/js/sqlite/build-tree.js
+/**
+ * sqlite/build-tree.js – write a complete table b-tree, bottom-up.
+ *
+ * 1. Pack the leaf cells into as few leaf pages as possible.
+ * 2. While there is more than one page on a level, group the pages under
+ *    interior pages (all children but the last as cells, the last one as
+ *    right-most pointer) and go up one level.
+ * The remaining page is the root. An empty table gets one empty leaf.
+ *
+ * @param {object} pager
+ * @param {Array<[number, Array]>} rows  [rowid, values] sorted by rowid
+ * @param {boolean} [rootOnPage1]  write everything into page 1 (only for
+ *   sqlite_master, which must fit on one page)
+ * @returns {number} root page number
+ */
+function buildTree(pager, rows, rootOnPage1) {
+  const PS = PAGE_SIZE;
+  const cells = rows.map((r) => ({ key: r[0], c: leafCell(pager, r[0], encodeRecord(r[1])) }));
+
+  if (rootOnPage1) {
+    const used = 100 + 8 + cells.reduce((a, x) => a + 2 + x.c.length, 0);
+    if (used > PS) throw new Error("schema too large for page 1");
+    writePage(pager, 1, 0x0d, cells.map((x) => x.c));
+    return 1;
+  }
+
+  // 1. leaves; `level` collects {pg, key: largest rowid on the page}
+  let level = [], cur = [], used = 8;
+  const flushLeaf = () => {
+    const pg = pager.alloc();
+    writePage(pager, pg, 0x0d, cur.map((x) => x.c));
+    level.push({ pg, key: cur.length ? cur[cur.length - 1].key : 0 });
+    cur = []; used = 8;
+  };
+  for (const x of cells) {
+    if (used + 2 + x.c.length > PS && cur.length) flushLeaf();
+    cur.push(x);
+    used += 2 + x.c.length;
+  }
+  flushLeaf();
+
+  // 2. interior levels
+  while (level.length > 1) {
+    const next = [];
+    let grp = [], u = 12;
+    const flush = () => {
+      const last = grp[grp.length - 1], pg = pager.alloc();
+      const ic = grp.slice(0, -1).map((g) => interiorCell(g.pg, g.key));
+      writePage(pager, pg, 0x05, ic, last.pg);
+      next.push({ pg, key: last.key });
+      grp = []; u = 12;
+    };
+    for (const e of level) {
+      // adding `e` turns the current last child into a cell – does it fit?
+      if (grp.length && u + 2 + 4 + varint(grp[grp.length - 1].key).length > PS) flush();
+      if (grp.length) u += 2 + 4 + varint(grp[grp.length - 1].key).length;
+      grp.push(e);
+    }
+    flush();
+    level = next;
+  }
+  return level[0].pg;
+}
+
+// ---- src/js/sqlite/write-header.js
+/**
+ * sqlite/write-header.js – the 100-byte database header on page 1.
+ *
+ * See https://sqlite.org/fileformat2.html#the_database_header. Only
+ * non-zero fields are set; everything else (free list, auto-vacuum, user
+ * version, application id) stays 0.
+ *
+ * @param {object} pager  (page 1 is modified; total page count is taken
+ *                        from the pager, so call this last)
+ */
+function writeHeader(pager) {
+  const p1 = pager.pages[0], h = new DataView(p1.buffer);
+  UTF8.encodeInto("SQLite format 3\u0000", p1);
+  h.setUint16(16, PAGE_SIZE);
+  p1[18] = 1; p1[19] = 1;            // file format write/read version: legacy (no WAL)
+  p1[20] = 0;                        // reserved bytes per page
+  p1[21] = 64; p1[22] = 32; p1[23] = 32;  // payload fractions (fixed values)
+  h.setUint32(24, 1);                // file change counter
+  h.setUint32(28, pager.pages.length);  // database size in pages
+  h.setUint32(40, 1);                // schema cookie
+  h.setUint32(44, 4);                // schema format 4 (needed for serial types 8/9)
+  h.setUint32(56, 1);                // text encoding: UTF-8
+  h.setUint32(92, 1);                // version-valid-for (= change counter)
+  h.setUint32(96, SQLITE_VERSION);
+}
+
+// ---- src/js/sqlite/sqlite-bytes.js
+/**
+ * sqlite/sqlite-bytes.js – step 3 of the pipeline: model -> .jellyqda file.
+ *
+ * Writes a valid SQLite 3 database without any library, following the
+ * documented file format (https://sqlite.org/fileformat2.html): one table
+ * b-tree per table (with overflow pages for long texts), sqlite_sequence for
+ * AUTOINCREMENT, and sqlite_master on page 1. No indexes – jellyqda creates
+ * them on the first qda_open().
+ *
+ * Quick check of an output file:
+ *   sqlite3 file.jellyqda "PRAGMA integrity_check"
+ *
+ * @param {object} M  model from model/build-model.js
+ * @returns {Uint8Array} the complete file
+ */
+function sqliteBytes(M) {
+  const pager = createPager();
+  const master = [], seq = [];
+  let rid = 1;
+
+  for (const [name, key] of TABLE_ORDER) {
+    const rows = M[key];
+    // id is the rowid alias -> stored as NULL in the record
+    const root = buildTree(pager, rows.map((r) => [r.id, COLS[name].map((c) => c === "id" ? null : r[c] === undefined ? null : r[c])]));
+    master.push([rid++, ["table", name, name, root, SCHEMA[name]]]);
+    // root page of sqlite_sequence is only known later (-1 = placeholder)
+    if (name === "sources") master.push([rid++, ["table", "sqlite_sequence", "sqlite_sequence", -1, "CREATE TABLE sqlite_sequence(name,seq)"]]);
+    if (rows.length) seq.push([seq.length + 1, [name, rows[rows.length - 1].id]]);
+  }
+
+  const seqRoot = buildTree(pager, seq);
+  master.forEach((m) => { if (m[1][3] === -1) m[1][3] = seqRoot; });
+  buildTree(pager, master, true);
+  writeHeader(pager);
+
+  const out = new Uint8Array(pager.pages.length * PAGE_SIZE);
+  pager.pages.forEach((p, i) => out.set(p, i * PAGE_SIZE));
+  return out;
+}
+
+// ---- src/js/ui/state.js
+/**
+ * ui/state.js – mutable UI state shared by the ui/* functions.
+ *
+ * STATE.result     last conversion { M, bytes, file } or null
+ *                  (set in ui/handle-file.js, read by render/save)
+ * STATE.saveLabel  original HTML of the save button, restored after the
+ *                  short "Saved ✓" feedback (ui/save-file.js)
+ * STORAGE_KEY      localStorage key shared with the jellyqda assistant
+ *                  (same origin), so the light/dark choice is shared.
+ */
+const STATE = { result: null, saveLabel: "" };
+const STORAGE_KEY = "jellyqda-assistenz-v1";
+
+// ---- src/js/ui/byid.js
+/**
+ * ui/byid.js – shorthand for document.getElementById.
+ *
+ * Element ids are defined in src/converter-body.html.
+ *
+ * @param {string} id
+ * @returns {HTMLElement|null}
+ */
+function $(id) {
+  return document.getElementById(id);
+}
+
+// ---- src/js/ui/esc.js
+/**
+ * ui/esc.js – escape text for use in HTML (content and "…" attributes).
+ *
+ * Everything that comes from the user's file (code names, document names,
+ * excerpts, notes) must go through esc() before it is put into innerHTML.
+ *
+ * @param {*} s
+ * @returns {string}
+ */
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// ---- src/js/ui/cp-slice.js
+/**
+ * ui/cp-slice.js – cut a text by jellyqda positions.
+ *
+ * jellyqda positions count code points (not UTF-16 units), 1-based with an
+ * inclusive end – so emoji etc. count as one character.
+ *
+ * @param {string} text
+ * @param {number} s  start (1-based)
+ * @param {number} e  end (inclusive)
+ * @returns {string}
+ */
+function cpSlice(text, s, e) {
+  return Array.from(text).slice(s - 1, e).join("");
+}
+
+// ---- src/js/ui/code-path.js
+/**
+ * ui/code-path.js – full path of a code, e.g. "Topic / Sub-topic".
+ *
+ * @param {object[]} codeRows  M.codeRows (row of id n is codeRows[n - 1])
+ * @param {number} id
+ * @returns {string}
+ */
+function codePath(codeRows, id) {
+  const r = codeRows[id - 1];
+  return r.parent_id ? codePath(codeRows, r.parent_id) + " / " + r.label : r.label;
+}
+
+// ---- src/js/ui/tree-html.js
+/**
+ * ui/tree-html.js – the code tree of the preview as nested <ul>.
+ *
+ * Each code shows the number of codings of itself and all sub-codes.
+ * Top-level codes use class "cf", sub-codes "sc" (CSS in shell-head.html /
+ * converter-body.html); --fc carries the code colour.
+ *
+ * @param {object[]} rows        M.codeRows
+ * @param {object[]} codingRows  M.codingRows
+ * @returns {string} HTML
+ */
+function treeHtml(rows, codingRows) {
+  const by = new Map();   // parent id (0 = top level) -> child rows
+  rows.forEach((r) => { const k = r.parent_id || 0; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  const cnt = new Map();  // code id -> own codings
+  codingRows.forEach((c) => cnt.set(c.code_id, (cnt.get(c.code_id) || 0) + 1));
   const sum = (id) => (cnt.get(id) || 0) + (by.get(id) || []).reduce((a, r) => a + sum(r.id), 0);
-  const rec = (pid, depth) => (by.get(pid) || []).map((r) => '<li style="--fc:' + r.color + '"><span class="' + (depth ? "sc" : "cf") + '">' + esc(r.label) + '</span><span class="n">' + sum(r.id) + "</span>" + (by.has(r.id) ? "<ul>" + rec(r.id, depth + 1) + "</ul>" : "") + "</li>").join("");
+  const rec = (pid, depth) => (by.get(pid) || []).map((r) =>
+    '<li style="--fc:' + r.color + '"><span class="' + (depth ? "sc" : "cf") + '">' + esc(r.label) + '</span><span class="n">' + sum(r.id) + "</span>"
+    + (by.has(r.id) ? "<ul>" + rec(r.id, depth + 1) + "</ul>" : "") + "</li>").join("");
   return '<ul class="tree">' + rec(0, 0) + "</ul>";
 }
-function sampleHtml() {
-  const M = RESULT.M, C = M.codingRows;
+
+// ---- src/js/ui/pick-sample.js
+/**
+ * ui/pick-sample.js – k different random elements of a list.
+ *
+ * Partial Fisher–Yates shuffle on a copy, so no element is shown twice.
+ * Returns the whole list (in original order) if it has at most k elements.
+ *
+ * @param {Array} list
+ * @param {number} k
+ * @returns {Array}
+ */
+function pickSample(list, k) {
+  if (list.length <= k) return list;
+  const a = list.slice();
+  for (let i = 0; i < k; i++) {
+    const j = i + Math.floor(Math.random() * (a.length - i));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, k);
+}
+
+// ---- src/js/ui/sample-html.js
+/**
+ * ui/sample-html.js – random sample of codings with their marked text.
+ *
+ * Lets the user check by eye that positions were carried over correctly.
+ * Shows all codings if there are at most 5, otherwise 5 different random
+ * ones (ui/pick-sample.js).
+ * Excerpts are cut to 280 characters.
+ *
+ * @param {object} M  model
+ * @returns {string} HTML ("" if there are no codings)
+ */
+function sampleHtml(M) {
+  const C = M.codingRows;
   if (!C.length) return "";
-  const pick = C.length <= 5 ? C : Array.from({ length: 5 }, () => C[Math.floor(Math.random() * C.length)]);
-  const path = (id) => { const r = M.codeRows[id - 1]; return r.parent_id ? path(r.parent_id) + " / " + r.label : r.label; };
+  const pick = pickSample(C, 5);
   return pick.map((c) => {
     const s = M.srcRows[c.source_id - 1], t = cpSlice(s.frozen_text, c.start, c.end);
-    return '<div class="smp"><div class="sh"><span class="dot" style="background:' + M.codeRows[c.code_id - 1].color + '"></span><b>' + esc(path(c.code_id)) + "</b><small>" + esc(s.name) + " · " + c.start + "–" + c.end + "</small></div><q>" + esc(t.length > 280 ? t.slice(0, 277) + " …" : t) + "</q></div>";
+    return '<div class="smp"><div class="sh"><span class="dot" style="background:' + M.codeRows[c.code_id - 1].color + '"></span><b>' + esc(codePath(M.codeRows, c.code_id)) + "</b><small>"
+      + esc(s.name) + " · " + c.start + "–" + c.end + "</small></div><q>" + esc(t.length > 280 ? t.slice(0, 277) + " …" : t) + "</q></div>";
   }).join("");
 }
-function render() {
-  const R = RESULT, M = R.M;
+
+// ---- src/js/ui/kpis-html.js
+/**
+ * ui/kpis-html.js – the five counters at the top of the result
+ * (documents, codes, codings, memos, variables; labels in TX.k).
+ *
+ * @param {object} M
+ * @returns {string} HTML
+ */
+function kpisHtml(M) {
+  return '<div class="kpis5">' + [M.srcRows.length, M.codeRows.length, M.codingRows.length, M.memoRows.length, M.nVars]
+    .map((v, i) => "<div><b>" + v + "</b><span>" + TX.k[i] + "</span></div>").join("") + "</div>";
+}
+
+// ---- src/js/ui/check-html.js
+/**
+ * ui/check-html.js – result box of the automatic position check.
+ *
+ * Green (≥ 90 % of the checkable selections match their stored excerpt),
+ * otherwise a warning; if the exporter stored no excerpts, a hint to check
+ * the sample by hand. Nothing if there are no codings at all.
+ * Numbers come from text/detect-shift.js, summed up in model/add-source.js.
+ *
+ * @param {object} M
+ * @returns {string} HTML
+ */
+function checkHtml(M) {
   const ck = M.check;
+  if (ck.checked) {
+    const good = ck.ok >= ck.checked * 0.9;
+    return '<div class="box ' + (good ? "tip" : "warn") + '"><span>' + (good ? "✅" : "⚠️") + "</span><div><b>" + TX.check + "</b>"
+      + TX.checkOk(ck.ok, ck.checked) + (ck.shifted ? " " + TX.checkShift(ck.shifted) : "") + "</div></div>";
+  }
+  return M.codingRows.length ? '<div class="box warn"><span>🔎</span><div><b>' + TX.check + "</b>" + TX.checkNone + "</div></div>" : "";
+}
+
+// ---- src/js/ui/docs-html.js
+/**
+ * ui/docs-html.js – list of converted documents with size, number of
+ * codings and variables.
+ *
+ * @param {object} M
+ * @returns {string} HTML ("" if there are no documents, e.g. codebooks)
+ */
+function docsHtml(M) {
+  if (!M.srcRows.length) return "";
+  return "<h4>" + TX.docs + '</h4><div class="list">' + M.srcRows.map((s) => {
+    const vars = JSON.parse(s.meta_json).variables;
+    return '<div class="li"><span class="t"><b>' + esc(s.name) + "</b><small>" + TX.docChars(s.chars) + " · " + TX.docCod(s.codings)
+      + (vars ? " · " + esc(Object.entries(vars).map(([k, v]) => k + ": " + v).join(", ")) : "") + "</small></span></div>";
+  }).join("") + "</div>";
+}
+
+// ---- src/js/ui/notes-html.js
+/**
+ * ui/notes-html.js – "What was not carried over": all warnings, deduplicated.
+ *
+ * @param {object} M
+ * @returns {string} HTML
+ */
+function notesHtml(M) {
+  return "<h4>" + TX.warnT + "</h4>" + (M.notes.length
+    ? '<ul class="warns">' + Array.from(new Set(M.notes)).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>"
+    : '<p class="small">' + TX.noWarn + "</p>");
+}
+
+// ---- src/js/ui/render.js
+/**
+ * ui/render.js – show the conversion result (step 3) and step 4.
+ *
+ * Assembles the preview from the *-html.js helpers into #result, fills the
+ * file name field and wires the "New sample" button.
+ */
+function render() {
+  const R = STATE.result, M = R.M;
   $("result").innerHTML =
-    '<div class="kpis5">' + [M.srcRows.length, M.codeRows.length, M.codingRows.length, M.memoRows.length, M.nVars].map((v, i) => "<div><b>" + v + "</b><span>" + TX.k[i] + "</span></div>").join("") + "</div>" +
+    kpisHtml(M) +
     '<p class="small muted">' + TX.origin + ": <b>" + esc(M.origin || "REFI-QDA") + "</b> · " + esc(R.file) + "</p>" +
-    (ck.checked ? '<div class="box ' + (ck.ok >= ck.checked * 0.9 ? "tip" : "warn") + '"><span>' + (ck.ok >= ck.checked * 0.9 ? "✅" : "⚠️") + "</span><div><b>" + TX.check + "</b>" + TX.checkOk(ck.ok, ck.checked) + (ck.shifted ? " " + TX.checkShift(ck.shifted) : "") + "</div></div>"
-      : M.codingRows.length ? '<div class="box warn"><span>🔎</span><div><b>' + TX.check + "</b>" + TX.checkNone + "</div></div>" : "") +
-    (M.codeRows.length ? '<h4>' + TX.tree + "</h4>" + treeHtml(M.codeRows) : "") +
-    (M.srcRows.length ? "<h4>" + TX.docs + '</h4><div class="list">' + M.srcRows.map((s) => '<div class="li"><span class="t"><b>' + esc(s.name) + "</b><small>" + TX.docChars(s.chars) + " · " + TX.docCod(s.codings) + (JSON.parse(s.meta_json).variables ? " · " + esc(Object.entries(JSON.parse(s.meta_json).variables).map(([k, v]) => k + ": " + v).join(", ")) : "") + "</small></span></div>").join("") + "</div>" : "") +
-    (M.codingRows.length ? "<h4>" + TX.sample + '</h4><p class="small muted" style="margin-top:0">' + TX.sampleD + '</p><div id="smp">' + sampleHtml() + '</div><button class="btn small" id="again">' + TX.again + "</button>" : "") +
-    "<h4>" + TX.warnT + "</h4>" + (M.notes.length ? '<ul class="warns">' + Array.from(new Set(M.notes)).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" : '<p class="small">' + TX.noWarn + "</p>");
+    checkHtml(M) +
+    (M.codeRows.length ? "<h4>" + TX.tree + "</h4>" + treeHtml(M.codeRows, M.codingRows) : "") +
+    docsHtml(M) +
+    (M.codingRows.length ? "<h4>" + TX.sample + '</h4><p class="small muted" style="margin-top:0">' + TX.sampleD + '</p><div id="smp">' + sampleHtml(M) + '</div><button class="btn small" id="again">' + TX.again + "</button>" : "") +
+    notesHtml(M);
   $("fname").value = M.outName;
-  $("step3").hidden = false; $("step4").hidden = false;
-  const again = $("again"); if (again) again.onclick = () => { $("smp").innerHTML = sampleHtml(); };
+  $("rcode").textContent = rSnippet(outName());   // step 4 shows the real file name
+  $("step3").hidden = false;
+  $("step4").hidden = false;
+  const again = $("again");
+  if (again) again.onclick = () => { $("smp").innerHTML = sampleHtml(M); };
   $("step3").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-async function handle(file) {
+
+// ---- src/js/ui/handle-file.js
+/**
+ * ui/handle-file.js – run the whole conversion for a chosen/dropped file.
+ *
+ *   readProject (refi/) -> buildModel (model/) -> sqliteBytes (sqlite/)
+ *
+ * Shows the spinner meanwhile. Errors created with fail() are shown as is,
+ * all others with an "Unexpected error" prefix (details in the console).
+ *
+ * @param {File} file
+ */
+async function handleFile(file) {
   $("err").hidden = true; $("busy").hidden = false; $("step3").hidden = true; $("step4").hidden = true;
   try {
     const P = await readProject(file);
     const M = await buildModel(P, file.name);
     const bytes = sqliteBytes(M);
-    RESULT = { M, bytes, file: file.name };
+    STATE.result = { M, bytes, file: file.name };
     render();
   } catch (e) {
     console.error(e);
-    $("err").textContent = e.user ? e.message : (LANG === "de" ? "Unerwarteter Fehler: " : "Unexpected error: ") + e.message;
+    $("err").textContent = e.user ? e.message : TX.unexpected + e.message;
     $("err").hidden = false;
-  } finally { $("busy").hidden = true; }
+  } finally {
+    $("busy").hidden = true;
+  }
 }
-function save() {
-  if (!RESULT) return;
-  let n = $("fname").value.trim() || RESULT.M.outName;
+
+// ---- src/js/ui/r-snippet.js
+/**
+ * ui/r-snippet.js – the R code shown in step 4 to open the file.
+ *
+ * @param {string} fileName  .jellyqda file name
+ * @returns {string}
+ */
+function rSnippet(fileName) {
+  return 'library(jellyqda)\nqda_open("' + fileName + '")\nqda_app()';
+}
+
+// ---- src/js/ui/out-name.js
+/**
+ * ui/out-name.js – the file name from the input field, as it will be saved.
+ *
+ * ".jellyqda" is appended if missing; an empty field falls back to the
+ * suggested name of the conversion. Used by saving (ui/save-file.js) and
+ * by the R code in step 4, which follows the field while typing, so the
+ * snippet always opens the file that will actually be downloaded.
+ *
+ * @returns {string}
+ */
+function outName() {
+  let n = $("fname").value.trim() || (STATE.result ? STATE.result.M.outName : TX.defaultName);
   if (!/\.jellyqda$/i.test(n)) n += ".jellyqda";
-  const url = URL.createObjectURL(new Blob([RESULT.bytes], { type: "application/vnd.sqlite3" }));
-  const a = document.createElement("a"); a.href = url; a.download = n; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  const b = $("save"); b.textContent = TX.saved; setTimeout(() => { b.innerHTML = SAVE_LABEL; }, 2000);
-  $("rcode").textContent = 'library(jellyqda)\nqda_open("' + n + '")\nqda_app()';
+  return n;
 }
-let SAVE_LABEL = "";
-function init() {
-  try { const t = localStorage.getItem("jellyqda-assistenz-v1"); const th = t && JSON.parse(t).theme; if (th) document.documentElement.setAttribute("data-theme", th); } catch (e) {}
-  if (!document.documentElement.getAttribute("data-theme")) document.documentElement.setAttribute("data-theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-  document.querySelectorAll("[data-t]").forEach((el) => { const v = el.dataset.t.split(".").reduce((o, k) => o[k], TX); el.innerHTML = Array.isArray(v) ? v.map((x) => "<li>" + x + "</li>").join("") : v; });
-  const ol = $("langlink"); ol.href = TX.other.href; ol.textContent = TX.other.label; ol.title = TX.other.title;
-  $("themebtn").setAttribute("aria-label", TX.theme);
-  $("themebtn").onclick = () => {
-    const th = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", th);
-    try { const s = JSON.parse(localStorage.getItem("jellyqda-assistenz-v1") || "{}"); s.theme = th; localStorage.setItem("jellyqda-assistenz-v1", JSON.stringify(s)); } catch (e) {}
-  };
-  SAVE_LABEL = $("save").innerHTML;
+
+// ---- src/js/ui/save-file.js
+/**
+ * ui/save-file.js – download the generated .jellyqda file.
+ *
+ * Uses the name from the input field (".jellyqda" is appended if missing),
+ * triggers the download via a temporary object URL, shows "Saved ✓" on the
+ * button for 2 s and puts the matching R code into step 4.
+ * The file name comes from ui/out-name.js.
+ */
+function saveFile() {
+  if (!STATE.result) return;
+  const n = outName();
+  const url = URL.createObjectURL(new Blob([STATE.result.bytes], { type: "application/vnd.sqlite3" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = n;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  const b = $("save");
+  b.textContent = TX.saved;
+  setTimeout(() => { b.innerHTML = STATE.saveLabel; }, 2000);
+  $("rcode").textContent = rSnippet(n);
+}
+
+// ---- src/js/ui/load-theme.js
+/**
+ * ui/load-theme.js – apply the saved light/dark theme on page load.
+ *
+ * Order: saved choice (localStorage, see ui/state.js) > the system setting.
+ * The theme is the data-theme attribute on <html>, used by the CSS.
+ */
+function loadTheme() {
+  try {
+    const t = localStorage.getItem(STORAGE_KEY);
+    const th = t && JSON.parse(t).theme;
+    if (th) document.documentElement.setAttribute("data-theme", th);
+  } catch (e) { /* storage blocked or invalid JSON: use the default */ }
+  if (!document.documentElement.getAttribute("data-theme")) {
+    document.documentElement.setAttribute("data-theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  }
+}
+
+// ---- src/js/ui/toggle-theme.js
+/**
+ * ui/toggle-theme.js – switch light <-> dark and remember the choice.
+ *
+ * Only the `theme` field of the shared storage object is changed, other
+ * fields (written by the jellyqda assistant) are kept.
+ * The jellyfish button dives / surfaces by CSS; here only its label follows.
+ */
+function toggleTheme() {
+  const th = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", th);
+  themeLabel();
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    s.theme = th;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  } catch (e) { /* storage blocked: the choice just isn't remembered */ }
+}
+
+// ---- src/js/ui/theme-label.js
+/**
+ * ui/theme-label.js – tooltip and screen-reader label of the theme button.
+ *
+ * The button is the diving jellyfish: its label says what a click will do
+ * ("Dive: dark theme" in light mode, "Surface: light theme" in dark mode).
+ * Called on page load (ui/init.js) and after every switch
+ * (ui/toggle-theme.js).
+ */
+function themeLabel() {
+  const dark = document.documentElement.getAttribute("data-theme") !== "light";
+  const b = $("themebtn"), t = dark ? TX.themeSurface : TX.themeDive;
+  b.title = t;
+  b.setAttribute("aria-label", t);
+  b.setAttribute("aria-pressed", String(dark));
+}
+
+// ---- src/js/ui/apply-texts.js
+/**
+ * ui/apply-texts.js – fill all elements marked with data-t="key".
+ *
+ * The key is looked up in TX ("a.b" = TX.a.b). Strings are set as
+ * innerHTML (texts may contain markup), arrays become <li> items.
+ */
+function applyTexts() {
+  document.querySelectorAll("[data-t]").forEach((el) => {
+    const v = el.dataset.t.split(".").reduce((o, k) => o[k], TX);
+    el.innerHTML = Array.isArray(v) ? v.map((x) => "<li>" + x + "</li>").join("") : v;
+  });
+}
+
+// ---- src/js/ui/bind-file-input.js
+/**
+ * ui/bind-file-input.js – wire the drop zone and the file picker.
+ *
+ * #drop is a <label> around the hidden <input type="file" id="file">, so a
+ * click opens the picker; drag & drop is handled here. The input is reset
+ * after each choice so that the same file can be chosen again.
+ */
+function bindFileInput() {
   const dz = $("drop"), fi = $("file");
   dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("over"); });
   dz.addEventListener("dragleave", () => dz.classList.remove("over"));
-  dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("over"); if (e.dataTransfer.files[0]) handle(e.dataTransfer.files[0]); });
-  fi.addEventListener("change", () => { if (fi.files[0]) handle(fi.files[0]); fi.value = ""; });
-  $("save").onclick = save;
-  $("reset").onclick = () => { RESULT = null; $("step3").hidden = true; $("step4").hidden = true; window.scrollTo({ top: 0, behavior: "smooth" }); };
-  $("rcode").textContent = 'library(jellyqda)\nqda_open("projekt.jellyqda")\nqda_app()';
+  dz.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dz.classList.remove("over");
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fi.addEventListener("change", () => { if (fi.files[0]) handleFile(fi.files[0]); fi.value = ""; });
 }
+
+// ---- src/js/ui/reset-view.js
+/**
+ * ui/reset-view.js – "Convert another file": hide the result and scroll up.
+ */
+function resetView() {
+  STATE.result = null;
+  $("step3").hidden = true;
+  $("step4").hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---- src/js/ui/init.js
+/**
+ * ui/init.js – set up the page once the script runs.
+ *
+ * The script is at the end of <body>, so all elements already exist.
+ */
+function init() {
+  loadTheme();
+  applyTexts();
+  const ol = $("langlink");
+  ol.href = TX.other.href; ol.textContent = TX.other.label; ol.title = TX.other.title;
+  themeLabel();
+  $("themebtn").onclick = toggleTheme;
+  STATE.saveLabel = $("save").innerHTML;
+  bindFileInput();
+  $("save").onclick = saveFile;
+  $("fname").oninput = () => { $("rcode").textContent = rSnippet(outName()); };
+  $("reset").onclick = resetView;
+  $("rcode").textContent = rSnippet(TX.defaultName + ".jellyqda");
+}
+
+// ---- src/js/main.js
+/**
+ * main.js – entry point; must be the last file in build.py's JS_FILES.
+ *
+ * window.__jq exposes the three pipeline steps for tests in the browser
+ * console, e.g.:
+ *   const P = await __jq.readProject(file);
+ *   const M = await __jq.buildModel(P, file.name);
+ *   const bytes = __jq.sqliteBytes(M);
+ */
 init();
-// Für Tests: window.__jq = { readProject, buildModel, sqliteBytes }
 window.__jq = { readProject, buildModel, sqliteBytes };
 })();
-
 </script>
 </body>
 </html>
