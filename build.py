@@ -71,6 +71,7 @@ JS_FILES = [
     "model/add-memo-row.js",
     "model/add-note-memo.js",
     "model/comment-repeats-note.js",
+    "model/strip-memo-copies.js",
     "model/describe-shift.js",
     "model/add-selection.js",
     "model/add-source.js",

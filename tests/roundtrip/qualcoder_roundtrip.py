@@ -12,12 +12,19 @@ code without a screen:
   2. import <in.qdpx> into it (RefiImport, as "Project > REFI-QDA import")
   3. export it again (RefiExport) – once with the line-ending option
      "no change" and once with "add line endings for MAXQDA"
+  4. the direction QualCoder -> jellyqda: add content the way QualCoder
+     itself stores it (file, code and project memo, a journal entry, an
+     annotation, a case with a whole document and with a passage) and
+     export once more as qualcoder_native.qdpx. What must arrive is written
+     to qualcoder_native_expect.json; compare.R checks it.
 
 File dialogs and message boxes are replaced by fixed answers. Writes
-<out-dir>/qualcoder.qdpx and <out-dir>/qualcoder_maxqda_endings.qdpx, which
-run.sh then sends through the converter like the other variants.
+<out-dir>/qualcoder.qdpx, <out-dir>/qualcoder_maxqda_endings.qdpx and
+<out-dir>/qualcoder_native.qdpx (+ _expect.json), which run.sh then sends
+through the converter like the other variants.
 """
 import gettext
+import json
 import os
 import shutil
 import sys
@@ -108,3 +115,52 @@ for name, maxqda in (("qualcoder", False), ("qualcoder_maxqda_endings", True)):
         sys.exit("QualCoder: export failed")
     shutil.copyfile(exported[0], out_dir / f"{name}.qdpx")
     print(f"variants/{name}.qdpx")
+
+# 4: QualCoder -> jellyqda. Content created "in QualCoder": written to its
+# tables exactly as its dialogs do (memo columns, journal, annotation,
+# case_text with pos0 = 0 / pos1 = text length for a whole document, as
+# CaseFileManager.add_file_to_case does). Plain-ASCII texts, so they can be
+# found again whatever happens to umlauts on the way.
+now = "2026-01-02 03:04:05"
+srcs = cur.execute("select id, name, fulltext from source where fulltext is not null order by id").fetchall()
+(f1, n1, t1), (f2, n2, t2) = srcs[0], srcs[1]
+# annotations go to a document that has none yet, so "first annotation of
+# the document" is ours (QualCoder links only that one, see compare.R)
+f3, n3, t3 = next(r for r in srcs if not cur.execute("select 1 from annotation where fid = ?", (r[0],)).fetchone())
+code_id, code_name = cur.execute("select cid, name from code_name order by cid limit 1").fetchone()
+expect = {
+    "file_memo": {"doc": n1, "text": "QC file memo: written in QualCoder"},
+    "code_memo": {"code": code_name, "text": "QC code memo: definition from QualCoder"},
+    "project_memo": {"text": "QC project memo: about this study"},
+    "journal": {"name": "QC journal", "text": "QC journal entry: field day 1"},
+    "annotation": {"doc": n3, "pos0": 2, "pos1": 9, "excerpt": t3[2:9], "text": "QC annotation on a passage"},
+    "annotation2": {"doc": n3, "pos0": 12, "pos1": 20, "excerpt": t3[12:20], "text": "QC second annotation, same document"},
+    "case": {"name": "QC case", "memo": "QC case memo", "doc": n2, "passage_doc": n3},
+}
+cur.execute("update source set memo = ? where id = ?", (expect["file_memo"]["text"], f1))
+cur.execute("update code_name set memo = ? where cid = ?", (expect["code_memo"]["text"], code_id))
+cur.execute("update project set memo = ?", (expect["project_memo"]["text"],))
+cur.execute("insert into journal (name, jentry, date, owner) values (?, ?, ?, 'default')",
+            (expect["journal"]["name"], expect["journal"]["text"], now))
+a = expect["annotation"]
+for a in (expect["annotation"], expect["annotation2"]):
+    cur.execute("insert into annotation (fid, pos0, pos1, memo, owner, date) values (?, ?, ?, ?, 'default', ?)",
+                (f3, a["pos0"], a["pos1"], a["text"], now))
+c = expect["case"]
+cur.execute("insert into cases (name, memo, owner, date) values (?, ?, 'default', ?)", (c["name"], c["memo"], now))
+case_id = cur.lastrowid
+cur.execute("insert into case_text (caseid, fid, pos0, pos1, owner, date, memo) values (?, ?, 0, ?, 'default', ?, '')",
+            (case_id, f2, len(t2), now))                       # whole document
+cur.execute("insert into case_text (caseid, fid, pos0, pos1, owner, date, memo) values (?, ?, 5, 20, 'default', ?, '')",
+            (case_id, f3, now))                                # a passage
+win.app.conn.commit()
+line_endings["maxqda"] = False
+for old in work.glob("*.qdpx"):
+    old.unlink()
+refi.RefiExport(win.app, win.ui.textEdit, "project")
+exported = sorted(work.glob("*.qdpx"))
+if not exported:
+    sys.exit("QualCoder: export failed")
+shutil.copyfile(exported[0], out_dir / "qualcoder_native.qdpx")
+(out_dir / "qualcoder_native_expect.json").write_text(json.dumps(expect, ensure_ascii=False, indent=1), encoding="utf-8")
+print("variants/qualcoder_native.qdpx")

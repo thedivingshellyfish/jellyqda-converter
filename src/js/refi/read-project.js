@@ -25,7 +25,7 @@ async function readProject(file) {
 
   const ctx = { zip, notes, varByGuid, sources: [], srcByGuid: new Map() };
   await readSources(root, ctx);
-  applyCases(root, ctx.srcByGuid, varByGuid);
+  applyCases(root, ctx.srcByGuid, varByGuid, notes);
   applySets(root, ctx.srcByGuid, notes);
   noteUnsupported(root, notes);
 

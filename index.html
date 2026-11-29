@@ -546,11 +546,16 @@ const TEXTS_DE = {
     dup: (a, b) => "Doppelter Code-Name „" + a + "“ umbenannt in „" + b + "“.", memo: "Ein Hauptcode hieß „Memo“ und wurde in „Memo (MAXQDA)“ umbenannt (jellyqda reserviert diesen Namen).",
     slash: (a) => "„/“ im Code-Namen „" + a + "“ ersetzt (jellyqda trennt Pfade mit „ / “).", bom: "Byte-Order-Mark am Textanfang entfernt.",
     links: (k) => k + " Verknüpfung(en) zwischen Elementen (Links) gibt es in jellyqda nicht.", graphs: (k) => k + " Map(s)/Grafik(en) übersprungen.",
-    notesel: (k) => k + " Markierung(en) innerhalb von Memos übersprungen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
+    casesEmpty: (l) => "Fälle ohne zugeordnete Dokumente: " + l.map((x) => "„" + x + "“").join(", ") + " – nicht übernommen (samt Fallvariablen). In jellyqda kannst du sie unter „Dokumente → Fälle …“ neu anlegen und Dokumente zuordnen.",
+    casesQc: "Das liegt an QualCoder: Es exportiert die Zuordnung von Textdokumenten zu Fällen nicht (nur bei Bildern und Audio). Tipp: Leg in QualCoder vorher eine Dokumentvariable mit dem Fallnamen an – daraus macht jellyqda mit qda_cases_from_variable() alle Fälle in einem Schritt.",
+    casesSel: (k) => k + " Textstellen-Zuordnung(en) zu Fällen nicht übernommen – in jellyqda unter „Dokumente → Fälle …“ neu zuordnen.",
+    notesel: (k) => k + " Markierung(en) innerhalb von Memos ohne Dokument – die Memos sind als Projekt-Memos übernommen, mit der Position im Text.",
+    noteselQc: (k) => k + " Annotation(en) ohne Dokument – das liegt an QualCoder: Es verknüpft beim Export nur die erste Annotation je Dokument. Die übrigen sind als Projekt-Memos übernommen, mit ihrer Position; in jellyqda kannst du sie dort als Textstellen-Memo neu anlegen.", users: (k) => "Benutzer:innen (" + k + ") werden nicht übernommen; Erstellungsdaten der Memos bleiben erhalten.",
     enc: (n) => "„" + n + "“ war nicht UTF-8 und wurde umkodiert – bitte Umlaute prüfen.", codeset: (k) => k + " Code-Set(s) übersprungen (nur Dokument-Sets werden zu Variablen)."
   },
   shift: { lf: "ohne Wagenrücklauf (CR) in den Zeilenumbrüchen", from1: "ab 1", incl: "mit eingeschlossenem Ende", by1: "um eine Stelle verschoben", and: " und " },
   unexpected: "Unerwarteter Fehler: ", defaultName: "projekt",
+  looseSel: (s) => "[Markierung ohne Dokument: Zeichen " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
   vCase: "Fall", vSet: "Dokumentset", projMemo: "Projektbeschreibung", descMemo: "Beschreibung", conv: "umgewandelt aus",
   noname: "(ohne Namen)", foot: 'Teil von <a href="https://thedivingshellyfish.github.io/jellyqda/de/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Abtauchen: dunkles Design", themeSurface: "Auftauchen: helles Design"
 };
@@ -600,11 +605,16 @@ const TEXTS_EN = {
     dup: (a, b) => "Duplicate code name “" + a + "” renamed to “" + b + "”.", memo: "A top-level code was called “Memo” and was renamed to “Memo (MAXQDA)” (jellyqda reserves this name).",
     slash: (a) => "Replaced “/” in the code name “" + a + "” (jellyqda separates paths with “ / ”).", bom: "Removed a byte order mark at the start of a text.",
     links: (k) => k + " link(s) between items – jellyqda has no links.", graphs: (k) => k + " map(s)/graph(s) skipped.",
-    notesel: (k) => k + " marking(s) inside memos skipped.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
+    casesEmpty: (l) => "Cases without assigned documents: " + l.map((x) => "“" + x + "”").join(", ") + " – not carried over (including their case variables). In jellyqda you can create them again under “Documents → Cases …” and assign documents.",
+    casesQc: "This is due to QualCoder: it does not export which text documents belong to a case (only for pictures and audio). Tip: in QualCoder, first add a document variable with the case name – jellyqda turns it into all cases in one step with qda_cases_from_variable().",
+    casesSel: (k) => k + " passage assignment(s) to cases not carried over – assign them again in jellyqda under “Documents → Cases …”.",
+    notesel: (k) => k + " marking(s) inside memos without a document – the memos are carried over as project memos, with the position in the text.",
+    noteselQc: (k) => k + " annotation(s) without a document – this is due to QualCoder: on export it links only the first annotation of each document. The others are carried over as project memos, with their position; in jellyqda you can create them again as passage memos.", users: (k) => "Users (" + k + ") are not carried over; memo creation dates are kept.",
     enc: (n) => "“" + n + "” was not UTF-8 and was re-encoded – please check special characters.", codeset: (k) => k + " code set(s) skipped (only document sets become variables)."
   },
   shift: { lf: "without the carriage returns (CR) of the line breaks", from1: "from 1", incl: "with an inclusive end", by1: "shifted by one", and: " and " },
   unexpected: "Unexpected error: ", defaultName: "project",
+  looseSel: (s) => "[Marking without a document: characters " + s.map((x) => (x.s + 1) + "–" + x.e).join(", ") + "]",
   vCase: "Case", vSet: "Document set", projMemo: "Project description", descMemo: "Description", conv: "converted from",
   noname: "(no name)", foot: 'Part of <a href="https://thedivingshellyfish.github.io/jellyqda/">jellyqda</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a> · <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a> · <a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a>', themeDive: "Dive: dark theme", themeSurface: "Surface: light theme"
 };
@@ -1104,24 +1114,47 @@ async function readSources(root, ctx) {
 /**
  * refi/apply-cases.js – turn <Cases> into document variables.
  *
- * jellyqda has no cases. Instead, every document of a case gets the case's
- * variable values plus a variable "Case" (TX.vCase) with the case name.
+ * jellyqda's cases (since 0.10) are not created yet. Instead, every document
+ * of a case gets the case's variable values plus a variable "Case"
+ * (TX.vCase) with the case name; in jellyqda, "Cases ..." ->
+ * qda_cases_from_variable() turns them back into cases in one step.
+ *
+ * What can't be carried over this way is reported, never dropped silently:
+ *   - cases without any document (<SourceRef>): name and variables would
+ *     be lost. QualCoder exports text documents of a case this way (it
+ *     writes <SourceRef> only for files with positions 0..0), so for its
+ *     files the warning says so (TX.w.casesQc).
+ *   - passages of a case (<SelectionRef>): not representable as a
+ *     document variable.
  *
  * @param {Element} root
  * @param {Map<string, object>} srcByGuid  sources read so far (modified)
  * @param {Map<string, string>} varByGuid
+ * @param {string[]} notes   warning list
  */
-function applyCases(root, srcByGuid, varByGuid) {
+function applyCases(root, srcByGuid, varByGuid, notes) {
+  const empty = [];
+  let passages = 0;
   for (const c of kids(kid(root, "Cases"), "Case")) {
     const v = readVariableValues(c, varByGuid), cname = attr(c, "name");
+    let docs = 0;
     for (const r of kids(c, "SourceRef")) {
       const src = srcByGuid.get(attr(r, "targetGUID"));
       if (src) {
+        docs++;
         Object.assign(src.vars, v);
         if (cname) src.vars[TX.vCase] = cname;
       }
     }
+    const sel = kids(c, "SelectionRef").length;
+    passages += sel;
+    if (!docs) empty.push(cname || TX.noname);
   }
+  if (empty.length) {
+    notes.push(TX.w.casesEmpty(empty));
+    if (/^QualCoder/i.test(attr(root, "origin") || "")) notes.push(TX.w.casesQc);
+  }
+  if (passages) notes.push(TX.w.casesSel(passages));
 }
 
 // ---- src/js/refi/apply-sets.js
@@ -1196,7 +1229,7 @@ async function readProject(file) {
 
   const ctx = { zip, notes, varByGuid, sources: [], srcByGuid: new Map() };
   await readSources(root, ctx);
-  applyCases(root, ctx.srcByGuid, varByGuid);
+  applyCases(root, ctx.srcByGuid, varByGuid, notes);
   applySets(root, ctx.srcByGuid, notes);
   noteUnsupported(root, notes);
 
@@ -1530,7 +1563,7 @@ function buildCodeRows(B) {
     const parentRow = pid ? codeRows[pid - 1] : null;
     const color = normColor(c.color) || (parentRow ? parentRow.color : PALETTE[pal++ % PALETTE.length]);
     const id = codeRows.length + 1;
-    codeRows.push({ id, label: l, parent_id: pid, color, description: c.desc || "", src: c });
+    codeRows.push({ id, label: l, parent_id: pid, color, description: stripMemoCopies(B, c.desc, c.notes) || "", src: c });   // memos come as code memos
     codeId.set(c, id);
   });
   B.codeRows = codeRows;
@@ -1606,6 +1639,50 @@ function commentRepeatsNote(B, sel) {
     const n = B.P.noteByGuid.get(g);
     return !!n && (c === squash(n.text) || c === squash(n.name + ": " + n.text));
   });
+}
+
+// ---- src/js/model/strip-memo-copies.js
+/**
+ * model/strip-memo-copies.js – remove copies of linked notes from the end of
+ * a description.
+ *
+ * jellyqda (since 0.10.1) writes document, code and project memos twice: as
+ * <Note>s linked by <NoteRef> and, because QualCoder only reads memos from
+ * <Description>, also as text at the end of the description of the
+ * document, code or project – one block per memo, "title: text" or just
+ * the text, separated by a blank line. Without this check every such memo
+ * would arrive twice (once as memo, once inside the description).
+ *
+ * Blocks are removed from the end as long as one equals a linked note
+ * (its text, or "name: text"). Anything else stays untouched, e.g. a coding
+ * guideline in front of the memos, or a description written by hand.
+ *
+ * @param {object}   B     model builder state (needs B.P.noteByGuid)
+ * @param {string}   desc  the description
+ * @param {string[]} refs  GUIDs of the notes linked to the same element
+ * @returns {string} the description without the copies ("" if nothing is left)
+ */
+function stripMemoCopies(B, desc, refs) {
+  if (!desc || !refs || !refs.length) return desc;
+  const norm = (s) => String(s).replace(/\r\n?/g, "\n").trim();
+  const copies = [];
+  for (const g of refs) {
+    const n = B.P.noteByGuid.get(g);
+    if (!n || !n.text) continue;
+    copies.push(norm(n.text));
+    if (n.name) copies.push(norm(n.name + ": " + n.text));
+  }
+  copies.sort((a, b) => b.length - a.length);   // "title: text" before "text"
+  let d = norm(desc), found = true;
+  while (d && found) {
+    found = false;
+    for (const c of copies) {
+      if (!c) continue;
+      if (d === c) { d = ""; found = true; break; }
+      if (d.endsWith("\n\n" + c)) { d = d.slice(0, d.length - c.length - 2).trim(); found = true; break; }
+    }
+  }
+  return d;
 }
 
 // ---- src/js/model/describe-shift.js
@@ -1712,7 +1789,9 @@ async function addSource(B, s) {
   sels.forEach((sel, i) => { if (!addSelection(B, sel, cv.pos[i], id)) outside++; });
   if (outside) B.notes.push(TX.w.outside(name, outside));
 
-  if (s.desc) addMemoRow(B, { text_: s.desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
+  // the description without copies of the document's notes (strip-memo-copies.js)
+  const desc = stripMemoCopies(B, s.desc, s.notes);
+  if (desc) addMemoRow(B, { text_: desc, created_at: B.t, kind: "document", title: TX.descMemo, source_id: id, updated_at: B.t });
   s.notes.filter((g) => !anchored.includes(g)).forEach((g) => addNoteMemo(B, g, "document", { source_id: id }));
 }
 
@@ -1773,6 +1852,9 @@ function buildEvents(B) {
  *   srcRows[], codingRows[], memoRows[]           – filled by add-source.js …
  *   usedNames, nVars (Set), nocode, check         – bookkeeping
  *
+ * Descriptions lose the copies of their own notes first
+ * (model/strip-memo-copies.js, jellyqda writes memos to both places).
+ *
  * Memo order: per document (passages, description, document notes), then
  * code notes, project description, project notes, and finally all notes
  * nobody referenced (as project memos, so nothing gets lost).
@@ -1796,19 +1878,23 @@ async function buildModel(P, fileName) {
   if (B.nocode) B.notes.push(TX.w.nocode(B.nocode));
 
   B.codeRows.forEach((c) => c.src.notes.forEach((g) => addNoteMemo(B, g, "code", { code_id: c.id })));
-  if (P.projDesc) addMemoRow(B, { text_: P.projDesc, created_at: B.t, kind: "project", title: TX.projMemo, updated_at: B.t });
+  const projDesc = stripMemoCopies(B, P.projDesc, P.projNotes);   // no second copy of project memos
+  if (projDesc) addMemoRow(B, { text_: projDesc, created_at: B.t, kind: "project", title: TX.projMemo, updated_at: B.t });
   P.projNotes.forEach((g) => addNoteMemo(B, g, "project", {}));
   for (const [, n] of P.noteByGuid) {
     if (!n.used && n.text) {
       n.used = true;
-      addMemoRow(B, { text_: n.text, created_at: n.created || B.t, kind: "project", title: n.name, updated_at: n.created || B.t });
+      // a note with a marking but no document (e.g. QualCoder links only the
+      // first annotation of a document): keep the text, say where it pointed
+      const where = !n.anchored && n.sels.length ? TX.looseSel(n.sels) + "\n\n" : "";
+      addMemoRow(B, { text_: where + n.text, created_at: n.created || B.t, kind: "project", title: n.name, updated_at: n.created || B.t });
     }
   }
 
   // selections inside notes that did not become passage memos are lost
   let noteSels = 0;
   for (const [, n] of P.noteByGuid) if (!n.anchored) noteSels += n.sels.length;
-  if (noteSels) B.notes.push(TX.w.notesel(noteSels));
+  if (noteSels) B.notes.push(/^QualCoder/i.test(B.origin) ? TX.w.noteselQc(noteSels) : TX.w.notesel(noteSels));
 
   B.outName = outputFileName(P.projName);
   const events = buildEvents(B);
