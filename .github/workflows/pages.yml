@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * 1"   # Mondays: picks up changes of the jellyqda family footer
 
 permissions:
   contents: read
@@ -31,6 +33,9 @@ jobs:
 
       - name: Check that the committed pages are up to date
         run: git diff --exit-code -- index.html de/index.html || echo "::warning::index.html / de/index.html were not rebuilt before commit (run python3 build.py)"
+
+      - name: Family footer (current version from the jellyqda repository)
+        run: python3 tools/family_footer.py converter index.html de/index.html
 
       - name: Assemble site
         run: |
