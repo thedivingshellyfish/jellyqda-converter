@@ -118,6 +118,7 @@ JS_FILES = [
     "ui/theme-label.js",
     "ui/apply-texts.js",
     "ui/bind-file-input.js",
+    "ui/bind-donate.js",
     "ui/reset-view.js",
     "ui/init.js",
     # entry point – must stay last

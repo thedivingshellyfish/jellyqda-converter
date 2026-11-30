@@ -13,7 +13,31 @@ Each page is a single, self-contained HTML file without external libraries. Your
 |---|---|
 | jellyqda (`qda_export_qdpx()`) | tested automatically on every change (`tests/roundtrip/`), incl. simulated variants: CRLF, byte order marks, UTF-16, Windows-1252, positions counted from 1 with inclusive end |
 | QualCoder (4.x) | tested automatically: real REFI-QDA import/export of QualCoder, both directions; its known export limits are reported by the converter |
-| MAXQDA, ATLAS.ti, NVivo, others | **not yet tested with real files.** They use the same standard and should work – please check the result (sample, warnings) and [send feedback](https://github.com/thedivingshellyfish/jellyqda-converter/issues), ideally with a small example file. |
+| MAXQDA, ATLAS.ti, NVivo, others | **not yet tested with real files.** They use the same standard and should work – please check the result (sample, warnings). **You can help:** [donate a test file](#donate-a-test-file) 🎁 |
+
+## Donate a test file
+
+*🇩🇪 Du nutzt MAXQDA, ATLAS.ti oder NVivo? Hilf beim Testen – mit einem fiktiven Test-Kit, in etwa 15 Minuten: [Converter-Seite → „Hilf beim Testen“](https://thedivingshellyfish.github.io/jellyqda-converter/de/#donate).*
+
+We can't test MAXQDA, ATLAS.ti and NVivo ourselves – but you can, in about 15 minutes:
+
+1. Download the test kit: [English](testkit/jellyqda-testkit-en.zip) · [Deutsch](testkit/jellyqda-testkit-de.zip) –
+   three **fictional** interviews about a community garden (`.docx` + `.txt`) and a checklist.
+2. Set the user name in your QDA software to a pseudonym (e.g. *Tester*) – it is stored in the export.
+3. Code along the checklist and export a **REFI-QDA project** (`.qdpx`).
+4. Send it with software, version and your OK for CC0: by e-mail to jellyqda {@} systemli.org,
+   or with the [donation form](https://github.com/thedivingshellyfish/jellyqda-converter/issues/new?template=donate.yml)
+   (put the `.qdpx` into a ZIP first).
+
+Donated files are published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) in
+[`tests/donated/`](tests/donated/) and converted automatically on every change – so the converter
+keeps working with your software.
+
+## Thank you
+
+Everyone who donated a test file (or stays anonymous, as they wish):
+
+*Nobody yet – be the first! 🪼*
 
 ## Structure
 
@@ -26,6 +50,8 @@ build.py               builds index.html (EN) and de/index.html (DE)
 index.html             generated – do not edit by hand
 de/index.html          generated – do not edit by hand
 jellyqda-logo.svg      logo of the Converter (violet → pink), tab icon; also inline in src/converter-body.html
+testkit/               test kit for data donations: src/<lang>/ (fictional interviews + checklist),
+                       make_testkit.py builds jellyqda-testkit-{de,en}.zip (.docx + .txt) – commit the ZIPs
 apple-touch-icon.png, icon-192.png, icon-512.png, manifest.webmanifest   app icon for the home screen
 ```
 
@@ -84,6 +110,10 @@ UTF-16, Windows-1252, MAXQDA-style and optionally QualCoder variants), converts
 it back with the built page and compares everything with the original – see
 [tests/roundtrip/README.md](tests/roundtrip/README.md). CI runs it in
 `.github/workflows/roundtrip.yml`.
+
+`tests/donated/check.js` converts every donated real export (MAXQDA, ATLAS.ti, NVivo, …) with the
+built page and checks positions and counts – see [tests/donated/README.md](tests/donated/README.md).
+No R needed: `python3 build.py && node tests/donated/check.js` (CI: job `donated`).
 
 ## Deploy
 

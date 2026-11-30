@@ -57,6 +57,23 @@ jobs:
             ${{ runner.temp }}/roundtrip/variants/
             ${{ runner.temp }}/roundtrip/converted/
 
+  # Donated real exports (MAXQDA, ATLAS.ti, NVivo, …) of the fictional test
+  # kit, see tests/donated/README.md. Needs no R: only the built page.
+  donated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright + Chromium
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+
+      - name: Convert every donated file
+        run: python3 build.py && node tests/donated/check.js
+
   qualcoder:
     runs-on: ubuntu-latest
     continue-on-error: true

@@ -1,0 +1,99 @@
+jellyqda test kit – help test the converter 🪼
+==============================================
+
+Thank you for joining in! The jellyqda converter turns REFI-QDA exports
+(.qdpx) into jellyqda projects. We have not been able to test it with real
+files from MAXQDA, ATLAS.ti and NVivo yet – that is where you come in.
+
+All interviews in this kit are FICTIONAL. It is never about real research
+data. Time needed: about 15 minutes.
+
+
+0. BEFORE YOU START (important for your privacy)
+------------------------------------------------
+- Set the user name in your QDA software to a pseudonym, e.g. "Tester".
+  The name is stored in the export.
+- Unzip this kit into a folder without your name in its path,
+  e.g. C:\testkit or ~/testkit. Some programs store the path of the
+  original files in the export.
+
+
+1. CREATE A PROJECT
+-------------------
+- Create a new project.
+- Import the three interviews (the .docx files; use the .txt files in the
+  "txt" folder only if your software can't read .docx):
+    interview_01_mira, interview_02_jonas, interview_03_hanne
+
+
+2. CODE SYSTEM (suggestion – ideally exactly like this)
+-------------------------------------------------------
+  Motivation
+    Community
+    Nature & calm
+  Obstacles
+    Water
+    Unwritten rules
+    Organisation
+  Future
+  🌱 Wishes & ideas
+
+Give the codes different colours.
+
+
+3. MUST HAVE – please all of them
+---------------------------------
+[ ] At least 10 codings across all three interviews.
+[ ] One coding that OVERLAPS another one
+    (two codes on partly the same passage).
+[ ] One coding across TWO PARAGRAPHS.
+[ ] One coding at the VERY START of a document (from the first character)
+    and one at the VERY END (up to the last character).
+[ ] One coding of a passage with an accent or emoji
+    (e.g. "Mrs Öztürk" in Mira's interview or the 🚲 in Hanne's).
+[ ] A memo on a DOCUMENT (e.g. on Jonas).
+[ ] A memo on a CODE (e.g. on "Obstacles").
+[ ] A memo on a PASSAGE (e.g. in Mira's interview).
+[ ] Two document variables:
+      Age (number):  Mira 29, leave Jonas empty, Hanne 71
+      Role (text):   Mira "new", Jonas "founder", Hanne "experienced"
+
+
+4. NICE TO HAVE – if you feel like it
+-------------------------------------
+[ ] A document group / set, e.g. "Founding team" with Jonas.
+[ ] A case, e.g. "Hanne" with her interview.
+[ ] An in-vivo code, e.g. "for the insects".
+[ ] A comment on a coding.
+[ ] Codings by a second user (a pseudonym as well).
+
+
+5. EXPORT
+---------
+Export the project as a REFI-QDA project. The file ends in .qdpx.
+  MAXQDA:   "REFI-QDA Project" in the project's export menu
+            (depending on the version under Home or Project → Export)
+  ATLAS.ti: Export project → REFI-QDA
+  NVivo:    Export project → REFI-QDA (.qdpx)
+Menu names may differ a little between versions.
+
+Feel free to try it yourself: drop the .qdpx file into the converter
+(https://thedivingshellyfish.github.io/jellyqda-converter/) and check
+whether the sample looks right. What you see there helps us, too.
+
+
+6. SEND IT
+----------
+By e-mail to:  jellyqda {@} systemli.org   (replace {@} with @)
+or on GitHub:  https://github.com/thedivingshellyfish/jellyqda-converter/issues/new?template=donate.yml
+(put the .qdpx file into a ZIP first – GitHub only accepts .zip)
+
+Please include:
+- software and version (e.g. MAXQDA 24.5), operating system
+- which checklist items worked (or what didn't)
+- how you'd like to be named in the thank-you list – or "anonymous"
+- this sentence: "I agree that my file is published under CC0 1.0
+  (public domain) as test data in the jellyqda-converter repository."
+
+Thank you! 🪼 Your file becomes part of the automated tests – so with every
+change, the converter checks that it still works with your software.

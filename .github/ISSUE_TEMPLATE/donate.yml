@@ -1,0 +1,66 @@
+name: "🎁 Donate a test file / Testdatei spenden"
+description: "Your .qdpx export of the fictional test kit – so we can test MAXQDA, ATLAS.ti, NVivo & co. / Dein .qdpx-Export des fiktiven Test-Kits."
+title: "[Test file] "
+labels: ["test file"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you so much! 🪼 You'll find the test kit and the checklist on the [converter page](https://thedivingshellyfish.github.io/jellyqda-converter/#donate).
+        Vielen Dank! 🪼 Test-Kit und Checkliste findest du auf der [Converter-Seite](https://thedivingshellyfish.github.io/jellyqda-converter/de/#donate).
+
+        ⚠️ **Only exports of the fictional test kit – never real research data.** / **Nur Exporte des fiktiven Test-Kits – nie echte Forschungsdaten.**
+  - type: dropdown
+    id: software
+    attributes:
+      label: "Software"
+      options:
+        - "MAXQDA"
+        - "ATLAS.ti"
+        - "NVivo"
+        - "QualCoder"
+        - "Other / Andere"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version and operating system / Version und Betriebssystem"
+      placeholder: "MAXQDA 24.5, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: kit
+    attributes:
+      label: "Test kit language / Sprache des Test-Kits"
+      options:
+        - "Deutsch"
+        - "English"
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: "Your file / Deine Datei"
+      description: "Put the .qdpx into a ZIP and drag the ZIP here (GitHub doesn't accept .qdpx directly). / Pack die .qdpx in ein ZIP und zieh das ZIP hierher (GitHub nimmt .qdpx nicht direkt an)."
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: "Checklist – what worked, what didn't? / Checkliste – was hat geklappt, was nicht?"
+      placeholder: "All must-haves, plus a document group. Couldn't find in-vivo codes. / Alle Must-haves, dazu eine Dokumentgruppe. In-vivo-Code nicht gefunden."
+  - type: input
+    id: name
+    attributes:
+      label: "Name for the thank-you list / Name für die Danke-Liste"
+      description: "Or leave empty to stay anonymous. / Oder leer lassen, um anonym zu bleiben."
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: "Consent / Einverständnis"
+      options:
+        - label: "I agree that my file is published under CC0 1.0 (public domain) as test data in this repository. / Ich bin einverstanden, dass meine Datei unter CC0 1.0 (gemeinfrei) als Testdatei in diesem Repository veröffentlicht wird."
+          required: true
+        - label: "I set the user name in my software to a pseudonym, and the file contains only the fictional test kit. / Ich habe den Benutzernamen auf ein Pseudonym gestellt, und die Datei enthält nur das fiktive Test-Kit."
+          required: true

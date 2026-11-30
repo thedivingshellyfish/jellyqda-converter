@@ -12,6 +12,7 @@ function init() {
   $("themebtn").onclick = toggleTheme;
   STATE.saveLabel = $("save").innerHTML;
   bindFileInput();
+  bindDonate();
   $("save").onclick = saveFile;
   $("fname").oninput = () => { $("rcode").textContent = rSnippet(outName()); };
   $("reset").onclick = resetView;

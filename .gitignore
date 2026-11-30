@@ -2,6 +2,8 @@
 *.jellyqda
 *.jellyqda-journal
 *.zip
+# … except the test kits for data donations (fictional interviews only, built by testkit/make_testkit.py)
+!testkit/jellyqda-testkit-*.zip
 .DS_Store
 __pycache__/
 _site/
