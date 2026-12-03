@@ -40,7 +40,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site/de _site/testkit
-          cp index.html jellyqda-logo.svg .nojekyll _site/
+                    cp index.html jellyqda-logo.svg manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png .nojekyll _site/
           cp testkit/*.zip _site/testkit/   # test kits for data donations (linked from #donate)
           cp de/index.html _site/de/
 
